@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abysse.Connexion</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --noir:#070707;--g2:#0f0f0f;--g3:#141414;--g4:#191919;--g5:#1e1e1e;
+  --bord:#1c1c1c;--bord2:#252525;--bord3:#2e2e2e;
+  --blanc:#f0f0f0;--dim:#4a4a4a;--dim2:#333;--dim3:#666;
+  --ac:#c8ff00;--ac2:rgba(200,255,0,.06);--ac3:rgba(200,255,0,.18);--ac4:rgba(200,255,0,.35);
+  --rouge:#ff3b3b;--vert:#4ade80;--bleu:#60a5fa;--violet:#a78bfa;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--noir);color:var(--blanc);font-family:'DM Mono',monospace;height:100vh;overflow:hidden;font-size:11px;}
+.app{display:flex;height:100vh;}
+
+/* SIDEBAR */
+.sidebar{width:175px;flex-shrink:0;background:var(--g2);border-right:1px solid var(--bord);display:flex;flex-direction:column;overflow:hidden;}
+.logo-wrap{padding:16px 14px 12px;border-bottom:1px solid var(--bord);}
+.logo-tag{font-size:7px;letter-spacing:.35em;color:var(--ac);text-transform:uppercase;margin-bottom:3px;}
+.logo-name{font-size:15px;font-weight:700;font-family:'Syne',sans-serif;letter-spacing:.03em;}
+.sb-sec{padding:10px 14px 4px;font-size:7px;letter-spacing:.25em;color:var(--dim2);text-transform:uppercase;}
+.sb-btn{display:flex;align-items:center;gap:8px;padding:8px 14px;margin:1px 6px;background:none;border:none;color:var(--dim3);font-family:'DM Mono',monospace;font-size:9px;cursor:pointer;transition:all .12s;text-align:left;width:calc(100%-12px);border-radius:3px;letter-spacing:.05em;}
+.sb-btn:hover{background:var(--g3);color:var(--blanc);}
+.sb-btn.on{background:var(--ac2);color:var(--ac);border:1px solid var(--ac3);}
+.sb-ico{font-size:11px;width:14px;flex-shrink:0;}
+.sb-badge{background:var(--ac);color:#000;font-size:7px;padding:1px 5px;margin-left:auto;font-weight:700;}
+.sb-div{height:1px;background:var(--bord);margin:6px 8px;}
+.sb-sub{flex:1;overflow-y:auto;padding:0 0 8px;}
+.sb-drv{margin:8px 6px 0;padding:6px 0;background:none;border:1px dashed var(--dim2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:8px;cursor:pointer;transition:all .15s;width:calc(100%-12px);text-align:center;letter-spacing:.1em;}
+.sb-drv:hover{border-color:var(--ac);color:var(--ac);}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0;}
+.topbar{padding:9px 16px;border-bottom:1px solid var(--bord);display:flex;align-items:center;gap:10px;flex-shrink:0;background:var(--g2);}
+.tb-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;}
+.tb-desc{font-size:8px;color:var(--dim3);margin-left:4px;}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:8px;}
+.sync-btn{background:none;border:1px solid var(--bord2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:8px;padding:4px 10px;cursor:pointer;transition:all .15s;letter-spacing:.08em;}
+.sync-btn:hover{border-color:var(--ac3);color:var(--ac);}
+.sync-btn.ok{border-color:rgba(74,222,128,.3);color:var(--vert);}
+.sync-dot{width:5px;height:5px;border-radius:50%;background:var(--dim2);margin-right:2px;display:inline-block;}
+.sync-dot.ok{background:var(--vert);}
+.sync-dot.err{background:var(--rouge);}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;}
+.panel{display:none;padding:0;}
+.panel.on{display:block;}
+
+/* SCROLL */
+
+/* ── MODAL API KEY ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:500;display:flex;align-items:center;justify-content:center;}
+.modal-bg.hidden{display:none;}
+.modal-box{background:var(--g2);border:1px solid var(--bord2);padding:28px;width:420px;max-width:90vw;}
+.modal-logo{font-size:7px;letter-spacing:.3em;color:var(--ac);text-transform:uppercase;margin-bottom:6px;}
+.modal-title{font-family:'Syne',sans-serif;font-size:16px;font-weight:700;margin-bottom:6px;}
+.modal-desc{font-size:9px;color:var(--dim3);line-height:1.7;margin-bottom:20px;}
+.modal-label{font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:#666;margin-bottom:5px;display:block;}
+.modal-inp{width:100%;background:var(--g3);border:1px solid var(--bord2);color:var(--blanc);font-family:'DM Mono',monospace;font-size:10px;padding:10px 12px;outline:none;margin-bottom:8px;letter-spacing:.05em;}
+.modal-inp:focus{border-color:var(--ac3);}
+.modal-hint{font-size:8px;color:var(--dim2);margin-bottom:16px;line-height:1.6;}
+.modal-btn{width:100%;padding:11px;background:var(--ac);border:none;color:#000;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;cursor:pointer;letter-spacing:.1em;text-transform:uppercase;}
+.modal-btn:hover{background:#d4ff1a;}
+.modal-err{font-size:9px;color:var(--rouge);margin-top:6px;display:none;}
+.modal-err.on{display:block;}
+/* Settings btn */
+.settings-btn{background:none;border:1px solid var(--bord2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:8px;padding:4px 8px;cursor:pointer;transition:all .12s;}
+.settings-btn:hover{border-color:#3a3a3a;color:var(--blanc);}
+
+
+/* ── @ MENTION DROPDOWN ── */
+.mention-drop{position:fixed;background:#0e0e0e;border:1px solid rgba(200,255,0,.25);z-index:9999;min-width:160px;max-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.9);display:none;}
+.mention-item{display:flex;align-items:center;gap:8px;padding:7px 10px;cursor:pointer;border-bottom:1px solid #111;}
+.mention-item:last-child{border-bottom:none;}
+.mention-item:hover,.mention-item.active{background:rgba(200,255,0,.06);}
+.mention-item img{width:30px;height:24px;object-fit:cover;flex-shrink:0;border:1px solid #1a1a1a;}
+.mention-item-ico{font-size:16px;flex-shrink:0;width:30px;text-align:center;}
+.mention-item span{font-family:'DM Mono',monospace;font-size:10px;color:var(--ac);}
+.mention-hint{font-size:7px;color:var(--dim2);margin-top:3px;}
+
+
+.mot-mention-btn{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.85);border:none;border-top:1px solid rgba(200,255,0,.2);color:var(--ac);font-family:'DM Mono',monospace;font-size:7px;padding:4px;cursor:pointer;z-index:10;letter-spacing:.05em;opacity:0;transition:opacity .15s;width:100%;}
+.mot-card:hover .mot-mention-btn{opacity:1;}
+.mot-mention-btn:hover{background:rgba(200,255,0,.12);}
+
+details summary::-webkit-details-marker{display:none;}
+details[open] summary span:first-child{transform:rotate(90deg);display:inline-block;}
+
+/* ── SÉLECTEUR MODÈLE EN BAS (style Higgsfield) ── */
+.model-btn-wrap{position:relative;margin-bottom:10px;}
+.model-btn{display:flex;align-items:center;gap:8px;background:var(--g3);border:1px solid var(--bord2);color:var(--blanc);font-family:'DM Mono',monospace;font-size:10px;padding:8px 14px;cursor:pointer;width:auto;text-align:left;transition:border-color .12s;}
+.model-btn:hover{border-color:var(--bord3);}
+.model-btn .mb-icon{width:18px;height:18px;border-radius:50%;background:var(--g4);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;}
+.model-btn .mb-name{flex:1;font-weight:500;}
+.model-btn .mb-arr{color:var(--dim2);font-size:10px;margin-left:4px;}
+.model-dropdown{position:absolute;bottom:calc(100% + 4px);left:0;background:#0e0e0e;border:1px solid var(--bord2);z-index:999;width:280px;box-shadow:0 -8px 24px rgba(0,0,0,.8);display:none;}
+.model-dropdown.open{display:block;}
+.model-drop-section{padding:6px 10px 3px;font-size:7px;letter-spacing:.15em;color:var(--dim2);border-bottom:1px solid #111;}
+.model-drop-item{display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;border-bottom:1px solid #111;transition:background .1s;}
+.model-drop-item:last-child{border-bottom:none;}
+.model-drop-item:hover{background:rgba(200,255,0,.04);}
+.model-drop-item.active{background:rgba(200,255,0,.06);}
+.model-drop-item .mdi-icon{width:22px;height:22px;border-radius:4px;background:var(--g3);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;}
+.model-drop-item .mdi-info{flex:1;min-width:0;}
+.model-drop-item .mdi-name{font-family:'DM Mono',monospace;font-size:9px;color:var(--blanc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.model-drop-item .mdi-desc{font-size:7px;color:var(--dim2);margin-top:2px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.model-drop-item .mdi-check{color:var(--ac);font-size:10px;flex-shrink:0;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:#222;}
+
+/* STORIES BAR */
+.stories-bar{padding:10px 16px 0;display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--bord);padding-bottom:10px;}
+.story-lbl{font-size:7px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim2);}
+.story-chip{background:none;border:1px solid var(--bord2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:9px;padding:4px 10px;cursor:pointer;transition:all .12s;display:flex;align-items:center;gap:5px;max-width:130px;}
+.story-chip:hover{border-color:#444;color:var(--blanc);}
+.story-chip.on{border-color:var(--ac3);color:var(--ac);background:var(--ac2);}
+.story-chip .sn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.story-chip .sd{color:var(--dim2);font-size:10px;flex-shrink:0;}
+.story-chip .sd:hover{color:var(--rouge) !important;}
+.story-add{background:none;border:1px dashed var(--dim2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:8px;padding:4px 10px;cursor:pointer;transition:all .12s;white-space:nowrap;}
+.story-add:hover{border-color:var(--ac);color:var(--ac);}
+.story-inp{background:var(--g3);border:1px solid var(--ac3);color:var(--blanc);font-family:'DM Mono',monospace;font-size:9px;padding:4px 8px;outline:none;width:120px;display:none;}
+.story-hist{border:1px solid var(--bord);background:var(--g2);margin:0 16px;display:none;}
+.story-hist.on{display:block;}
+.sh-head{padding:8px 12px;font-size:7px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim3);border-bottom:1px solid var(--bord);}
+.sh-item{padding:6px 12px;font-size:9px;color:var(--dim3);border-bottom:1px solid var(--bord);display:flex;align-items:flex-start;gap:8px;line-height:1.5;}
+.sh-item:last-child{border-bottom:none;}
+.sh-badge{font-size:7px;padding:1px 6px;border:1px solid var(--bord2);color:var(--dim2);white-space:nowrap;flex-shrink:0;margin-top:1px;}
+.sh-badge.img{border-color:rgba(200,255,0,.15);color:rgba(200,255,0,.4);}
+.sh-badge.vid{border-color:rgba(96,165,250,.15);color:rgba(96,165,250,.4);}
+.sh-badge.mot{border-color:rgba(167,139,250,.15);color:rgba(167,139,250,.4);}
+
+/* FORM BODY */
+.form-body{padding:16px 20px;max-width:100%;}
+.f-sec{font-size:7px;letter-spacing:.25em;text-transform:uppercase;color:var(--dim3);margin-bottom:10px;margin-top:16px;display:block;}
+.f-lbl{font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:#666;margin-bottom:4px;display:block;}
+.f-hint{font-size:8px;color:var(--dim2);margin-bottom:5px;}
+.f-inp{width:100%;background:var(--g3);border:1px solid var(--bord2);color:var(--blanc);font-family:'DM Mono',monospace;font-size:10px;padding:10px 12px;outline:none;resize:none;transition:border-color .12s;margin-bottom:10px;}
+.f-inp:focus{border-color:var(--ac3);}
+.f-inp::placeholder{color:var(--dim2);}
+.f-inp.filled{border-color:rgba(200,255,0,.2);}
+.f-inp.err-f{border-color:rgba(255,59,59,.3);}
+.f-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.f-row2{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.divider{height:1px;background:var(--bord);margin:16px 0;}
+
+/* MODE GRID */
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;}
+.mode-btn{background:var(--g3);border:1px solid var(--bord2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:10px;padding:10px 12px;cursor:pointer;transition:all .12s;text-align:left;}
+.mode-btn:hover{color:var(--blanc);border-color:#3a3a3a;}
+.mode-btn.on{border-color:var(--ac);color:var(--ac);background:var(--ac2);}
+.mode-btn .mt{font-weight:600;margin-bottom:2px;}
+.mode-btn .md{font-size:8px;color:inherit;opacity:.65;}
+
+/* FORMAT PILLS */
+.fmt-row{display:flex;gap:6px;margin-bottom:14px;}
+.fmt-btn{background:var(--g3);border:1px solid var(--bord2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:8px;padding:5px 12px;cursor:pointer;transition:all .12s;letter-spacing:.08em;}
+.fmt-btn:hover{color:var(--blanc);}
+.fmt-btn.on{border-color:var(--ac3);color:var(--ac);background:var(--ac2);}
+
+/* MULTIREF */
+.multiref-wrap{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px;}
+.multiref-drop{width:72px;height:72px;border:1px dashed var(--bord3);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:border-color .15s;flex-direction:column;gap:3px;font-size:8px;color:var(--dim2);}
+.multiref-drop:hover{border-color:var(--ac3);}
+.multiref-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.multiref-thumb{width:72px;height:72px;border:1px solid var(--bord2);position:relative;flex-shrink:0;}
+.multiref-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.multiref-thumb .mt-lbl{position:absolute;bottom:0;left:0;right:0;background:rgba(0,0,0,.8);font-size:7px;color:var(--ac);padding:2px 4px;text-align:center;}
+.multiref-thumb .mt-del{position:absolute;top:3px;right:3px;background:rgba(0,0,0,.9);border:none;color:#888;font-size:9px;cursor:pointer;padding:1px 4px;}
+.multiref-thumb .mt-del:hover{color:var(--rouge);}
+
+/* INLINE IMG */
+.iref-wrap{display:flex;align-items:center;gap:8px;margin-bottom:5px;}
+.iref-btn{background:none;border:1px solid var(--bord2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:8px;padding:3px 8px;cursor:pointer;white-space:nowrap;transition:all .12s;}
+.iref-btn:hover{border-color:var(--ac3);color:var(--ac);}
+.iref-thumb{display:none;align-items:center;gap:6px;background:var(--g3);border:1px solid var(--bord2);padding:4px 8px;}
+.iref-thumb.on{display:flex;}
+.iref-thumb img{width:28px;height:28px;object-fit:cover;}
+.iref-thumb-info{font-size:8px;color:var(--dim3);}
+.iref-del{background:none;border:none;color:var(--dim2);cursor:pointer;font-size:10px;padding:0 3px;}
+.iref-del:hover{color:var(--rouge);}
+
+/* SUGGESTION BOX */
+.sugg-box{background:var(--g3);border:1px solid var(--bord2);padding:12px 14px;margin-bottom:10px;display:none;}
+.sugg-box.on{display:block;}
+.sugg-lbl{font-size:7px;letter-spacing:.2em;text-transform:uppercase;color:var(--ac);margin-bottom:6px;}
+.sugg-txt{font-size:10px;color:var(--blanc);line-height:1.6;margin-bottom:10px;}
+.sugg-row{display:flex;gap:8px;}
+
+/* PROMPT BOX */
+.prompt-box{background:var(--g2);border:1px solid rgba(200,255,0,.2);margin-bottom:10px;display:none;}
+.prompt-box.on{display:block;}
+.pb-head{padding:8px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bord);}
+.pb-tag{font-size:7px;letter-spacing:.18em;text-transform:uppercase;color:var(--ac);}
+.pb-body{padding:12px;font-family:'DM Mono',monospace;font-size:10px;color:var(--ac);line-height:1.9;white-space:pre-wrap;word-break:break-word;}
+.pb-trad-wrap{border-top:1px solid var(--bord);padding:8px 12px;}
+.pb-trad-lbl{font-size:7px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim3);margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+.pb-trad{width:100%;background:transparent;border:none;color:#888;font-family:'DM Mono',monospace;font-size:9px;resize:none;outline:none;line-height:1.7;}
+
+/* BUTTONS */
+.btn-gen{width:100%;padding:11px;background:none;border:1px solid rgba(200,255,0,.3);color:var(--ac);font-family:'DM Mono',monospace;font-size:10px;cursor:pointer;transition:all .15s;letter-spacing:.1em;margin-bottom:8px;}
+.btn-gen:hover{background:var(--ac2);}
+.btn-gen:disabled{opacity:.35;cursor:not-allowed;}
+.btn-copy-big{width:100%;padding:11px;background:var(--ac);border:none;color:#000;font-family:'Syne',sans-serif;font-size:10px;font-weight:700;cursor:pointer;transition:background .12s;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;display:none;}
+.btn-copy-big.on{display:block;}
+.btn-copy-big:hover{background:#d4ff1a;}
+.btn-sm{background:none;border:1px solid var(--bord2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:9px;padding:6px 12px;cursor:pointer;transition:all .12s;}
+.btn-sm:hover{border-color:#3a3a3a;color:var(--blanc);}
+.btn-sm.ac{border-color:var(--ac3);color:var(--ac);}
+.btn-sm.danger:hover{border-color:rgba(255,59,59,.3);color:var(--rouge);}
+.gen-bar{height:2px;background:var(--ac);width:0;transition:width .3s;margin-bottom:8px;}
+.gen-bar.loading{animation:bar-anim 1.5s ease-in-out infinite;}
+@keyframes bar-anim{0%{width:0;margin-left:0}50%{width:60%;margin-left:20%}100%{width:0;margin-left:100%}}
+
+/* MISSING */
+.miss-box{background:rgba(255,59,59,.04);border:1px solid rgba(255,59,59,.2);padding:10px 12px;margin-bottom:8px;display:none;}
+.miss-box.on{display:block;}
+.miss-title{font-size:8px;color:var(--rouge);margin-bottom:5px;letter-spacing:.1em;}
+.miss-item{font-size:9px;color:#cc6666;margin:2px 0;}
+
+/* CHAT IA */
+.chat-ia{margin-top:14px;border:1px solid var(--bord2);background:var(--g2);}
+.chat-head{padding:8px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bord);cursor:pointer;}
+.chat-head-lbl{font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim3);}
+.chat-head-ico{color:var(--dim2);transition:transform .2s;}
+.chat-head-ico.open{transform:rotate(180deg);}
+.chat-msgs{max-height:200px;overflow-y:auto;padding:10px 12px;}
+.chat-msg{margin-bottom:8px;font-size:9px;line-height:1.6;}
+.chat-msg.user{color:var(--blanc);text-align:right;}
+.chat-msg.ai{color:var(--dim3);}
+.chat-row{display:flex;gap:6px;padding:8px 12px;border-top:1px solid var(--bord);}
+.chat-inp-ia{flex:1;background:transparent;border:none;color:var(--blanc);font-family:'DM Mono',monospace;font-size:9px;resize:none;outline:none;line-height:1.5;}
+.chat-inp-ia::placeholder{color:var(--dim2);}
+.chat-send-ia{background:none;border:1px solid var(--bord2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:9px;padding:4px 10px;cursor:pointer;transition:all .12s;white-space:nowrap;}
+.chat-send-ia:hover{border-color:var(--ac3);color:var(--ac);}
+
+/* RESULT ANALYZER */
+.ra-wrap{border:1px solid var(--bord2);background:var(--g2);margin-top:10px;display:none;}
+.ra-wrap.on{display:block;}
+.ra-head{padding:8px 12px;border-bottom:1px solid var(--bord);font-size:7px;letter-spacing:.18em;text-transform:uppercase;color:var(--dim3);}
+.ra-body{padding:12px;display:grid;grid-template-columns:100px 1fr;gap:12px;}
+.ra-slot{width:100px;height:80px;border:1px dashed var(--bord3);position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;font-size:8px;color:var(--dim2);transition:border-color .15s;}
+.ra-slot:hover{border-color:var(--ac3);}
+.ra-slot input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.ra-slot img{width:100%;height:100%;object-fit:cover;display:none;}
+.ra-note{width:100%;background:var(--g3);border:1px solid var(--bord2);color:var(--blanc);font-family:'DM Mono',monospace;font-size:9px;padding:6px 8px;resize:none;outline:none;min-height:42px;margin-bottom:6px;}
+.ra-result{font-size:9px;color:var(--dim3);line-height:1.7;margin-top:8px;display:none;}
+.ra-result.on{display:block;}
+.ra-new{margin-top:8px;display:none;}
+.ra-new.on{display:block;}
+.ra-new-lbl{font-size:7px;letter-spacing:.15em;text-transform:uppercase;color:var(--ac);margin-bottom:5px;}
+.ra-new-text{background:var(--g3);border:1px solid var(--ac3);padding:8px 10px;font-family:'DM Mono',monospace;font-size:9px;color:var(--ac);line-height:1.7;outline:none;min-height:50px;}
+
+/* VREF (Video Reference) */
+.vref-wrap{background:var(--g2);border:1px solid var(--bord2);padding:10px 12px;margin-bottom:10px;}
+.vref-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.vref-title{font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim3);}
+.vref-body{display:grid;grid-template-columns:80px 1fr;gap:10px;align-items:start;}
+.vref-slot{width:80px;height:64px;border:1px dashed var(--bord3);position:relative;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:3px;font-size:8px;color:var(--dim2);}
+.vref-slot input{position:absolute;inset:0;opacity:0;cursor:pointer;}
+.vref-slot img{width:100%;height:100%;object-fit:cover;display:none;}
+.vref-types{display:flex;gap:5px;margin-bottom:6px;}
+.vt-btn{background:none;border:1px solid var(--bord2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:8px;padding:3px 8px;cursor:pointer;transition:all .12s;}
+.vt-btn.on{border-color:var(--ac3);color:var(--ac);}
+.vref-desc{font-size:8px;color:var(--dim2);line-height:1.5;margin-bottom:6px;}
+.vref-check{font-size:9px;color:var(--dim3);margin-top:6px;padding:6px 8px;border:1px solid var(--bord2);background:var(--g3);display:none;}
+.vref-check.on{display:block;}
+
+/* SHOTS */
+.shots-list{padding:0 12px 10px;}
+.shot-item{background:var(--g3);border:1px solid var(--bord2);margin-bottom:6px;padding:10px 12px;}
+.shot-head{display:flex;align-items:center;gap:8px;margin-bottom:8px;}
+.shot-num{font-size:9px;color:var(--ac);font-weight:700;width:22px;}
+.shot-del{background:none;border:none;color:var(--dim2);cursor:pointer;font-size:11px;margin-left:auto;}
+.shot-del:hover{color:var(--rouge);}
+.shot-inp{width:100%;background:var(--g2);border:1px solid var(--bord);color:var(--blanc);font-family:'DM Mono',monospace;font-size:9px;padding:6px 8px;outline:none;resize:none;margin-bottom:5px;}
+.shot-prompt{font-size:8px;color:var(--ac);line-height:1.7;margin-top:6px;white-space:pre-wrap;display:none;background:var(--g2);border:1px solid var(--ac3);padding:6px 8px;}
+.shot-prompt.on{display:block;}
+
+/* MOTION LIBRARY */
+.motion-lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin-bottom:12px;}
+.mot-card{background:var(--g2);border:1px solid var(--bord);cursor:pointer;position:relative;overflow:hidden;transition:border-color .15s;}
+.mot-card:hover{border-color:var(--bord2);}
+.mot-card.on{border-color:var(--ac);background:var(--ac2);}
+.mot-preview{height:70px;background:var(--g3);position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;}
+.mot-cat-badge{position:absolute;top:4px;left:5px;font-size:6px;letter-spacing:.1em;text-transform:uppercase;color:rgba(200,255,0,.4);border:1px solid rgba(200,255,0,.1);padding:1px 5px;background:rgba(0,0,0,.6);}
+.mot-body{padding:6px 8px;}
+.mot-nom{font-size:9px;font-weight:600;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.mot-desc{font-size:7px;color:var(--dim3);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+.mot-dots{position:absolute;top:4px;right:4px;background:rgba(0,0,0,.7);border:none;color:var(--dim2);font-size:12px;line-height:1;padding:1px 5px;cursor:pointer;z-index:10;}
+.mot-dots:hover{color:var(--blanc);}
+.mot-drop{position:absolute;top:22px;right:4px;background:#181818;border:1px solid var(--bord2);z-index:20;min-width:100px;display:none;}
+.mot-drop.on{display:block;}
+.mot-drop-item{padding:7px 10px;font-size:8px;cursor:pointer;display:block;width:100%;text-align:left;background:none;border:none;color:var(--dim3);font-family:'DM Mono',monospace;}
+.mot-drop-item:hover{background:#222;color:var(--rouge);}
+
+/* CAT FILTER */
+.cat-filter{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;}
+.cat-btn{background:none;border:1px solid var(--bord2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:7px;padding:3px 8px;cursor:pointer;transition:all .1s;letter-spacing:.08em;text-transform:uppercase;}
+.cat-btn:hover{color:var(--blanc);}
+.cat-btn.on{border-color:var(--ac3);color:var(--ac);background:var(--ac2);}
+
+/* BUILDER */
+.builder-wrap{padding:14px 16px;}
+.builder-empty{text-align:center;padding:50px 20px;}
+.builder-empty-ico{font-size:28px;opacity:.2;margin-bottom:10px;}
+.builder-empty-t{font-size:12px;color:var(--dim3);margin-bottom:5px;}
+.builder-empty-s{font-size:9px;color:var(--dim2);}
+.bp-block{background:var(--g2);border:1px solid var(--bord);margin-bottom:0;}
+.bp-head{padding:8px 12px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--bord);}
+.bp-num{font-size:9px;color:var(--ac);width:18px;flex-shrink:0;}
+.bp-nom{font-size:10px;font-weight:700;flex:1;}
+.bp-type{font-size:7px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim2);padding:1px 6px;border:1px solid var(--bord2);}
+.bp-del{background:none;border:none;color:var(--dim2);cursor:pointer;font-size:11px;padding:0 3px;}
+.bp-del:hover{color:var(--rouge);}
+.bp-prompt{padding:8px 12px;font-size:8px;color:rgba(200,255,0,.5);line-height:1.7;max-height:55px;overflow:hidden;position:relative;}
+.bp-prompt::after{content:'';position:absolute;bottom:0;left:0;right:0;height:16px;background:linear-gradient(transparent,var(--g2));}
+.bp-actions{padding:5px 12px;display:flex;gap:5px;border-top:1px solid var(--bord);}
+.bp-liaison{padding:6px 12px;display:flex;align-items:center;gap:8px;position:relative;}
+.bp-liaison-line{position:absolute;left:19px;top:0;bottom:0;width:1px;background:var(--bord2);}
+.bp-liaison-dot{width:7px;height:7px;border-radius:50%;background:var(--bord2);flex-shrink:0;position:relative;z-index:2;}
+.bp-liaison-dot.has{background:rgba(200,255,0,.3);}
+.bp-liaison-txt{font-size:8px;color:var(--dim2);flex:1;line-height:1.5;}
+.bp-liaison-txt.has{color:rgba(200,255,0,.45);}
+.bp-gen-l{background:none;border:1px solid var(--bord2);color:var(--dim2);font-family:'DM Mono',monospace;font-size:7px;padding:3px 8px;cursor:pointer;white-space:nowrap;transition:all .12s;}
+.bp-gen-l:hover{border-color:var(--ac3);color:var(--ac);}
+.builder-actions{position:sticky;bottom:0;background:var(--noir);border-top:1px solid var(--bord);padding:10px 16px;display:flex;gap:8px;}
+.btn-seq{flex:1;padding:9px;background:var(--ac);border:none;color:#000;font-family:'Syne',sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;cursor:pointer;}
+.btn-seq-out{flex:1;padding:9px;background:none;border:1px solid rgba(200,255,0,.25);color:var(--ac);font-family:'DM Mono',monospace;font-size:8px;cursor:pointer;}
+.btn-seq-del{padding:9px 12px;background:none;border:1px solid var(--bord2);color:var(--dim2);font-family:'DM Mono',monospace;font-size:8px;cursor:pointer;}
+
+/* TOAST */
+.toast{position:fixed;bottom:18px;right:18px;background:var(--g3);border:1px solid var(--bord2);color:var(--blanc);font-family:'DM Mono',monospace;font-size:9px;padding:8px 14px;z-index:999;transform:translateY(40px);opacity:0;transition:all .2s;pointer-events:none;}
+.toast.on{transform:translateY(0);opacity:1;}
+.toast.ok{border-color:rgba(74,222,128,.3);color:var(--vert);}
+.toast.err{border-color:rgba(255,59,59,.3);color:var(--rouge);}
+
+/* INSPIRATIONS */
+.insp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-bottom:14px;}
+.insp-card{background:var(--g2);border:1px solid var(--bord);cursor:pointer;transition:border-color .15s;}
+.insp-card:hover{border-color:var(--bord2);}
+.insp-preview{height:90px;background:var(--g3);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.insp-body{padding:8px 10px;}
+.insp-nom{font-size:9px;font-weight:600;margin-bottom:2px;}
+.insp-src{font-size:7px;color:var(--dim3);}
+.insp-use{width:100%;padding:5px 0;background:none;border:none;border-top:1px solid var(--bord);color:var(--dim3);font-family:'DM Mono',monospace;font-size:8px;cursor:pointer;transition:all .12s;}
+.insp-use:hover{background:var(--ac2);color:var(--ac);}
+
+/* SONS */
+.son-card{background:var(--g2);border:1px solid var(--bord);padding:10px 12px;display:flex;align-items:center;gap:10px;margin-bottom:5px;}
+.son-ico{font-size:16px;flex-shrink:0;}
+.son-info{flex:1;}
+.son-titre{font-size:10px;font-weight:600;margin-bottom:2px;}
+.son-meta{font-size:8px;color:var(--dim3);}
+.son-link{background:none;border:1px solid var(--bord2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:8px;padding:4px 8px;cursor:pointer;transition:all .12s;text-decoration:none;display:inline-block;}
+.son-link:hover{border-color:var(--ac3);color:var(--ac);}
+
+/* ANALYSE */
+.ad-drop{border:2px dashed var(--bord2);min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;position:relative;transition:border-color .2s;margin-bottom:10px;}
+.ad-drop:hover{border-color:var(--ac3);}
+.ad-drop input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%;}
+.ad-drop img{max-width:100%;max-height:200px;object-fit:contain;display:none;}
+.ad-types{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;}
+.ad-type{background:none;border:1px solid var(--bord2);color:var(--dim3);font-family:'DM Mono',monospace;font-size:8px;padding:5px 10px;cursor:pointer;transition:all .12s;}
+.ad-type.on{border-color:var(--ac3);color:var(--ac);background:var(--ac2);}
+.ad-result{background:var(--g3);border:1px solid var(--bord2);padding:12px;font-size:9px;color:var(--blanc);line-height:1.8;white-space:pre-wrap;margin-top:10px;display:none;}
+.ad-result.on{display:block;}
+
+/* ANIM CSS MOTION */
+.anim-bounce .pa{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#fff;text-transform:uppercase;animation:an-b 2s ease-in-out infinite;}
+@keyframes an-b{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.anim-slide .pa{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#fff;text-transform:uppercase;opacity:0;animation:an-s 2.5s ease-out infinite;}
+@keyframes an-s{0%,100%{opacity:0;transform:translateX(-20px)}20%,80%{opacity:1;transform:translateX(0)}}
+.anim-fade .pa{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#fff;text-transform:uppercase;animation:an-f 2.5s ease-in-out infinite;}
+@keyframes an-f{0%,100%{opacity:0;filter:blur(4px)}30%,70%{opacity:1;filter:blur(0)}}
+.anim-glitch .pa{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#fff;text-transform:uppercase;animation:an-g 1.5s step-start infinite;}
+@keyframes an-g{0%,88%,100%{transform:translate(0)}90%{transform:translate(-2px,1px);filter:drop-shadow(2px 0 rgba(255,0,0,.9))}94%{transform:translate(2px,-1px);filter:drop-shadow(-2px 0 rgba(0,255,255,.9))}}
+.anim-zoom .pa{width:70px;height:44px;background:var(--g3);border:1px solid var(--bord2);animation:an-z 2.5s ease-in-out infinite;}
+@keyframes an-z{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+.anim-flip .pa{width:70px;height:44px;background:linear-gradient(135deg,#1a1a1a,#252525);border:1px solid var(--bord2);animation:an-fl 2s ease-in-out infinite;}
+@keyframes an-fl{0%,100%{transform:perspective(200px) rotateY(70deg);opacity:.2}40%,60%{transform:perspective(200px) rotateY(0);opacity:1}}
+.anim-type .pa{font-family:'DM Mono',monospace;font-size:11px;color:var(--ac);overflow:hidden;white-space:nowrap;width:0;animation:an-t 2s steps(8,end) infinite;}
+@keyframes an-t{0%,100%{width:0}40%,70%{width:88px}}
+.anim-amb .pa{width:100%;height:100%;background:radial-gradient(ellipse 50% 50%,rgba(200,255,0,.08),transparent 65%);animation:an-a 2s ease-in-out infinite;position:absolute;inset:0;}
+@keyframes an-a{0%,100%{opacity:.3;transform:scale(.9)}50%{opacity:1;transform:scale(1.05)}}
+.anim-whip .pa{font-family:'Syne',sans-serif;font-size:13px;font-weight:800;color:#fff;text-transform:uppercase;animation:an-w 1.8s ease infinite;}
+@keyframes an-w{0%,100%{transform:translateX(0);opacity:1}45%,55%{transform:translateX(40px);filter:blur(8px);opacity:0}56%{transform:translateX(-40px);opacity:0}}
+.anim-hard .pa{display:flex;gap:3px;}
+.anim-hard .bl{width:48px;height:48px;}
+.anim-hard .bl:nth-child(1){background:#1a1a1a;animation:an-h1 1.5s step-start infinite;}
+.anim-hard .bl:nth-child(2){background:#2a2a2a;animation:an-h2 1.5s step-start infinite;}
+@keyframes an-h1{0%,100%{opacity:1}50%{opacity:0}}
+@keyframes an-h2{0%,100%{opacity:0}50%{opacity:1}}
+.anim-scale .pa{width:70px;height:44px;background:var(--g3);border:1px solid var(--bord2);animation:an-sc 2s ease infinite;}
+@keyframes an-sc{0%,100%{transform:scale(.75);opacity:.3}40%,60%{transform:scale(1);opacity:1}}
+
+/* EMPTY STATE */
+.empty{text-align:center;padding:60px 20px;}
+.empty-ico{font-size:26px;opacity:.2;margin-bottom:10px;}
+.empty-t{font-size:12px;color:var(--dim3);margin-bottom:4px;}
+.empty-s{font-size:9px;color:var(--dim2);}
+
+/* HISTOIRES PANEL */
+.hist-card{background:var(--g2);border:1px solid var(--bord);margin-bottom:8px;}
+.hist-head{padding:10px 12px;display:flex;align-items:center;gap:8px;cursor:pointer;border-bottom:1px solid var(--bord);}
+.hist-nom{font-size:10px;font-weight:700;flex:1;}
+.hist-count{font-size:8px;color:var(--dim3);}
+.hist-body{display:none;}
+.hist-body.on{display:block;}
+.hist-prompt{padding:8px 12px;border-bottom:1px solid var(--bord);display:flex;align-items:flex-start;gap:8px;}
+.hist-prompt:last-child{border-bottom:none;}
+.hist-prompt-txt{font-size:8px;color:var(--dim3);flex:1;line-height:1.6;}
+.hist-prompt-copy{background:none;border:1px solid var(--bord2);color:var(--dim2);font-family:'DM Mono',monospace;font-size:7px;padding:2px 7px;cursor:pointer;flex-shrink:0;margin-top:2px;}
+.hist-prompt-copy:hover{border-color:var(--ac3);color:var(--ac);}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="logo-wrap">
+    <div class="logo-tag">ValarSystem</div>
+    <div class="logo-name">Abysse.Connexion</div>
+  </div>
+  <div class="sb-sub">
+    <div class="sb-sec">Créer</div>
+    <button class="sb-btn on" id="navImg" onclick="nav('img')"><span class="sb-ico">🖼</span>Image</button>
+    <button class="sb-btn" id="navVid" onclick="nav('vid')"><span class="sb-ico">🎬</span>Vidéo</button>
+    <button class="sb-btn" id="navMot" onclick="nav('mot')"><span class="sb-ico">⚡</span>Motion</button>
+    <div class="sb-div"></div>
+    <div class="sb-sec">Organiser</div>
+    <button class="sb-btn" id="navBld" onclick="nav('bld')"><span class="sb-ico">📝</span>Séquence<span class="sb-badge" id="bldBadge" style="display:none">0</span></button>
+    <button class="sb-btn" id="navHist" onclick="nav('hist')"><span class="sb-ico">🕒</span>Histoires</button>
+    <div class="sb-div"></div>
+    <div class="sb-sec">Ressources</div>
+    <button class="sb-btn" id="navAnal" onclick="nav('anal')"><span class="sb-ico">🔍</span>Analyser</button>
+    <div class="sb-div"></div>
+    <button class="sb-drv" onclick="importDrive()">↓ Importer depuis Drive</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div>
+      <span class="tb-title" id="tbTitle">Prompt Image</span>
+      <span class="tb-desc" id="tbDesc">Décris en français → prompt optimisé en anglais</span>
+    </div>
+    <div class="tb-right">
+      <span><span class="sync-dot" id="syncDot"></span><span style="font-size:8px;color:var(--dim3)" id="syncTxt">Supabase</span></span>
+      <button class="settings-btn" onclick="openApiModal()" title="Changer la clé API">⚙ API</button>
+      <button class="sync-btn" id="syncDriveBtn" onclick="syncToDrive()">↑ Drive</button>
+    </div>
+  </div>
+
+  <div class="content">
+    
+<!-- IMAGE -->
+<div class="panel on" id="panel-img">
+  <div class="stories-bar" id="storiesBarImg">
+    <span class="story-lbl">Histoires</span>
+    <div id="storyChipsImg"></div>
+    <button class="story-add" id="storyAddBtnImg" onclick="startStory('img')">+ Nouvelle histoire</button>
+    <span id="storyInpWrapImg" style="display:none;display:flex;align-items:center;gap:4px">
+      <input class="story-inp" id="storyInpImg" placeholder="Nom de l'histoire..." maxlength="24"
+        onkeydown="if(event.key==='Enter')confirmStory('img');if(event.key==='Escape')cancelStory('img');"
+        style="display:block">
+      <button class="btn-sm ac" onclick="confirmStory('img')" style="padding:4px 8px;white-space:nowrap">✓ OK</button>
+      <button class="btn-sm" onclick="cancelStory('img')" style="padding:4px 6px">✕</button>
+    </span>
+  </div>
+  <div class="story-hist" id="storyHistImg"></div>
+  <div class="form-body">
+    <span class="f-sec">Type de scène *</span>
+    <div class="mode-grid">
+      <button class="mode-btn on" data-mode="new-new" onclick="setMode(this,'img')"><div class="mt">🆕 Scène nouvelle</div><div class="md">Nouveau décor + nouveau personnage</div></button>
+      <button class="mode-btn" data-mode="same-same" onclick="setMode(this,'img')"><div class="mt">🔄 Continuité pure</div><div class="md">Même décor + même personnage (IMG1)</div></button>
+      <button class="mode-btn" data-mode="same-new" onclick="setMode(this,'img')"><div class="mt">🏝 Changer personnage</div><div class="md">Même décor + autre personnage</div></button>
+      <button class="mode-btn" data-mode="new-same" onclick="setMode(this,'img')"><div class="mt">📍 Changer de lieu</div><div class="md">Autre décor + même personnage</div></button>
+    </div>
+    
+    <span class="f-sec">Images de référence <span style="color:var(--dim2);font-size:8px;text-transform:none;letter-spacing:0">(optionnel)</span></span>
+    <div class="multiref-wrap" id="multirefImg">
+      <div class="multiref-drop" id="multirefDropImg">
+        <input type="file" accept="image/*" multiple onchange="multirefAdd(event,'img')">
+        <span style="font-size:16px">➕</span><span>Glisse ou clique</span>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <span class="f-sec">Description de la scène</span>
+    <label class="f-lbl">Ton idée *</label>
+    <div class="f-hint">Décris librement ce que tu veux voir</div>
+    <textarea class="f-inp" id="img_idea" rows="2" placeholder="ex: personnage au bord de l'eau, coucher de soleil, tension cinématique..."></textarea>
+    <div class="mention-hint">💡 Tape @ pour mentionner une image de référence — ex: @img1, @Couleur</div>
+    <details style="margin-bottom:10px">
+      <summary style="font-size:8px;letter-spacing:.12em;color:var(--dim3);cursor:pointer;user-select:none;list-style:none;display:flex;align-items:center;gap:6px">
+        <span style="color:var(--dim2)">▸</span> Options avancées — Environnement, FG/MG/BG
+        <span style="font-size:7px;color:var(--dim2)">(optionnel — l'IA les déduit de Ton idée)</span>
+      </summary>
+      <div style="margin-top:8px">
+        <label class="f-lbl">Environnement</label>
+        <input class="f-inp" id="img_env" type="text" placeholder="ex: rue urbaine la nuit...">
+        <div class="f-row" style="margin-bottom:0">
+          <div><label class="f-lbl">Foreground</label><input class="f-inp" id="img_fg" placeholder="premier plan..."></div>
+          <div><label class="f-lbl">Midground</label><input class="f-inp" id="img_mg" placeholder="personnage..."></div>
+          <div><label class="f-lbl">Background</label><input class="f-inp" id="img_bg" placeholder="arrière-plan..."></div>
+        </div>
+      </div>
+    </details>
+    <div class="f-hint" style="margin-bottom:4px">💡 Tape @ pour référencer une image</div>
+    <div class="iref-wrap">
+      <label class="f-lbl">Couleur *</label>
+      <button class="iref-btn" onclick="document.getElementById('fi_img_color').click()">📷 Référence couleur</button>
+      <input type="file" id="fi_img_color" style="display:none" accept="image/*" onchange="inlineRef(event,'img_color')">
+    </div>
+    <div class="iref-thumb" id="ithumb_img_color"><img id="ithumb_img_img_color" src=""><div class="iref-thumb-info" id="iinfo_img_color">Analyse...</div><button class="iref-del" onclick="removeInlineRef('img_color')">✕</button></div>
+    <input class="f-inp" id="img_color" placeholder="ex: golden hour, tons chauds, ombres douces...">
+    <label class="f-lbl">Caméra *</label>
+    <input class="f-inp" id="img_cam" placeholder="ex: low angle, slow push-in, wide shot...">
+    <div class="iref-wrap">
+      <label class="f-lbl">Style *</label>
+      <button class="iref-btn" onclick="document.getElementById('fi_img_style').click()">📷 Référence style</button>
+      <input type="file" id="fi_img_style" style="display:none" accept="image/*" onchange="inlineRef(event,'img_style')">
+    </div>
+    <div class="iref-thumb" id="ithumb_img_style"><img id="ithumb_img_img_style" src=""><div class="iref-thumb-info" id="iinfo_img_style">Analyse...</div><button class="iref-del" onclick="removeInlineRef('img_style')">✕</button></div>
+    <input class="f-inp" id="img_style" placeholder="ex: ultra cinématique, clip, documentaire...">
+    <div class="miss-box" id="imgMiss"><div class="miss-title">Champs manquants</div><div id="imgMissList"></div></div>
+    <div class="divider"></div>
+    <div class="model-btn-wrap" id="modelBtnWrap_img">
+      <button class="model-btn" onclick="toggleModelDrop('img')">
+        <span class="mb-icon">G</span>
+        <span class="mb-name" id="modelBtnName_img">Nano Banana Pro</span>
+        <span class="mb-arr">›</span>
+      </button>
+      <div class="model-dropdown" id="modelDrop_img"></div>
+    </div>
+    <button class="btn-gen" id="imgGenBtn" onclick="genImg()">Générer le prompt →</button>
+    <div class="gen-bar" id="imgBar"></div>
+    <div class="sugg-box" id="imgSugg">
+      <div class="sugg-lbl">Scène interprétée — c'est bien ce que tu veux ?</div>
+      <div class="sugg-txt" id="imgSuggTxt"></div>
+      <div class="sugg-row">
+        <button class="btn-gen" onclick="acceptImg()">Oui — Générer le prompt</button>
+        <button class="btn-sm" onclick="refuseImg()">Non — Corriger</button>
+      </div>
+    </div>
+    <div class="prompt-box" id="imgPromptBox">
+      <div class="pb-head"><span class="pb-tag">Prompt — Coller dans Higgsfield</span><button class="btn-sm" onclick="copyPrompt('imgPromptTxt','img')">⎘ Copier</button></div>
+      <div class="pb-body" id="imgPromptTxt"></div>
+      <div class="pb-trad-wrap"><div class="pb-trad-lbl">🇫🇷 Traduction <span id="imgTradLoader" style="display:none;color:var(--dim2)">⟳</span></div><textarea class="pb-trad" id="imgTradTxt" rows="4"></textarea></div>
+    </div>
+    <button class="btn-copy-big" id="imgCopyBtn" onclick="copyPrompt('imgPromptTxt','img')">⎘ Copier → Higgsfield</button>
+    <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap" id="imgPostBtns" style="display:none">
+      <button class="btn-sm ac" onclick="savePromptToStory('img')">✓ Sauvegarder</button>
+      <button class="btn-sm" style="border-color:rgba(96,165,250,.3);color:var(--bleu)" onclick="toggleRA('imgRA')">📸 Analyser résultat</button>
+      <div style="position:relative">
+        <button class="btn-sm" onclick="toggleMoreMenu('imgMore')">··· Plus</button>
+        <div id="imgMore" style="display:none;position:absolute;bottom:32px;left:0;background:#141414;border:1px solid var(--bord2);z-index:20;min-width:160px">
+          <button class="mot-drop-item" style="color:var(--dim3)" onclick="openVersions('img');closeMoreMenus()">3 versions du prompt</button>
+          <button class="mot-drop-item" style="color:var(--dim3)" onclick="openConvertVideo();closeMoreMenus()">Convertir en vidéo</button>
+        </div>
+      </div>
+    </div>
+    <!-- 3 VERSIONS -->
+    <div id="imgVersions" style="display:none;margin-bottom:10px">
+      <div class="f-sec" style="margin-top:0">3 versions du prompt</div>
+      <div id="imgVersionsList"></div>
+    </div>
+    <!-- RESULT ANALYZER IMAGE -->
+    <div class="ra-wrap" id="imgRA">
+      <div class="ra-head">📸 Analyser le résultat Higgsfield</div>
+      <div class="ra-body">
+        <div class="ra-slot" id="raSlotImg"><input type="file" accept="image/*" onchange="raFile(event,'img')"><img id="raImgImg" src=""><span style="font-size:18px">📸</span><span style="font-size:8px;color:var(--dim2)">Glisse l'image</span></div>
+        <div>
+          <textarea class="ra-note" id="raNoteImg" rows="2" placeholder="Ce que tu remarques : trop sombre, mauvais cadrage..."></textarea>
+          <button class="btn-sm" id="raBtn_img" onclick="runRA('img')" disabled>⟳ Analyser et améliorer</button>
+          <div class="ra-result" id="raResult_img"></div>
+          <div class="ra-new" id="raNew_img"><div class="ra-new-lbl">Prompt amélioré</div><div class="ra-new-text" id="raNewTxt_img" contenteditable spellcheck="false"></div><button class="btn-sm ac" style="margin-top:6px" onclick="raApply('img')">↑ Appliquer</button></div>
+        </div>
+      </div>
+    </div>
+    <!-- CHAT IA -->
+    <div class="chat-ia" id="chatImg">
+      <div class="chat-head" onclick="toggleChat('img')"><span class="chat-head-lbl">⟡ Affiner avec l'IA</span><span class="chat-head-ico" id="chatIcoImg">▾</span></div>
+      <div style="display:none" id="chatBodyImg">
+        <div class="chat-msgs" id="chatMsgsImg"></div>
+        <div class="chat-row"><textarea class="chat-inp-ia" id="chatInpImg" rows="1" placeholder="Rends ça plus sombre, adapte pour un drop..." onkeydown="chatKey(event,'img')"></textarea><button class="chat-send-ia" onclick="sendChat('img')">→</button></div>
+      </div>
+    </div>
+    <!-- CONVERT TO VIDEO -->
+    <div id="convertVidSection" style="display:none;margin-top:12px">
+      <div class="f-sec" style="margin-top:0">Multi-Shot Vidéo</div>
+      <div class="shots-list" id="imgShots"></div>
+      <div style="display:flex;gap:8px;padding:0 0 10px">
+        <button class="btn-sm" onclick="addShot('img')">+ Shot</button>
+        <button class="btn-sm ac" onclick="genAllShots('img')">⟳ Générer tous les prompts</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- VIDEO -->
+<div class="panel" id="panel-vid">
+  <div class="stories-bar">
+    <span class="story-lbl">Histoires</span>
+    <div id="storyChipsVid"></div>
+    <button class="story-add" id="storyAddBtnVid" onclick="startStory('vid')">+ Nouvelle histoire</button>
+    <span id="storyInpWrapVid" style="display:none;display:flex;align-items:center;gap:4px">
+      <input class="story-inp" id="storyInpVid" placeholder="Nom de l'histoire..." maxlength="24"
+        onkeydown="if(event.key==='Enter')confirmStory('vid');if(event.key==='Escape')cancelStory('vid');"
+        style="display:block">
+      <button class="btn-sm ac" onclick="confirmStory('vid')" style="padding:4px 8px;white-space:nowrap">✓ OK</button>
+      <button class="btn-sm" onclick="cancelStory('vid')" style="padding:4px 6px">✕</button>
+    </span>
+  </div>
+  <div class="story-hist" id="storyHistVid"></div>
+  <div class="form-body">
+    
+    <span class="f-sec">Image de référence <span style="color:var(--dim2);font-size:8px;text-transform:none;letter-spacing:0">(optionnel)</span></span>
+    <div class="vref-wrap">
+      <div class="vref-body">
+        <div class="vref-slot" id="vrefSlot"><input type="file" accept="image/*" onchange="vrefFile(event)"><img id="vrefImg" src=""><span style="font-size:16px">🎞</span><span style="font-size:8px;color:var(--dim2)">Glisse</span></div>
+        <div>
+          <div class="vref-types">
+            <button class="vt-btn on" id="vt_start" onclick="setVref('start')">Start Frame</button>
+            <button class="vt-btn" id="vt_end" onclick="setVref('end')">End Frame</button>
+            <button class="vt-btn" id="vt_ref" onclick="setVref('ref')">Référence</button>
+          </div>
+          <div class="vref-desc" id="vrefDesc">L'image sera le point de départ de la vidéo</div>
+          <button class="btn-sm" id="vrefCheckBtn" onclick="runVrefCheck()" disabled>Vérifier cohérence image/prompt</button>
+          <div class="vref-check" id="vrefResult"></div>
+        </div>
+      </div>
+    </div>
+    <span class="f-sec">Shots</span>
+    <div class="shots-list" id="vidShots"></div>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <button class="btn-sm" onclick="addShot('vid')">+ Ajouter un shot</button>
+    </div>
+    <button class="btn-gen" onclick="genAllShots('vid')" id="vidGenAllBtn">⟳ Générer tous les prompts →</button>
+    <button class="btn-copy-big" id="vidCopyAllBtn" onclick="copyAllShots()" style="display:none">⎘ Copier tous les prompts</button>
+    <div class="chat-ia" style="margin-top:10px">
+      <div class="chat-head" onclick="toggleChat('vid')"><span class="chat-head-lbl">⟡ Affiner avec l'IA</span><span class="chat-head-ico" id="chatIcoVid">▾</span></div>
+      <div style="display:none" id="chatBodyVid">
+        <div class="chat-msgs" id="chatMsgsVid"></div>
+        <div class="chat-row"><textarea class="chat-inp-ia" id="chatInpVid" rows="1" placeholder="Rends le mouvement plus dramatique..." onkeydown="chatKey(event,'vid')"></textarea><button class="chat-send-ia" onclick="sendChat('vid')">→</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MOTION -->
+<div class="panel" id="panel-mot">
+  <div class="stories-bar">
+    <span class="story-lbl">Histoires</span>
+    <div id="storyChipsMot"></div>
+    <button class="story-add" id="storyAddBtnMot" onclick="startStory('mot')">+ Nouvelle histoire</button>
+    <span id="storyInpWrapMot" style="display:none;display:flex;align-items:center;gap:4px">
+      <input class="story-inp" id="storyInpMot" placeholder="Nom de l'histoire..." maxlength="24"
+        onkeydown="if(event.key==='Enter')confirmStory('mot');if(event.key==='Escape')cancelStory('mot');"
+        style="display:block">
+      <button class="btn-sm ac" onclick="confirmStory('mot')" style="padding:4px 8px;white-space:nowrap">✓ OK</button>
+      <button class="btn-sm" onclick="cancelStory('mot')" style="padding:4px 6px">✕</button>
+    </span>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+      <input class="f-inp" id="motSearch" style="width:140px;margin:0;padding:4px 8px;font-size:9px" placeholder="Chercher un mouvement..." oninput="renderMotLib()">
+    </div>
+  </div>
+  <div class="story-hist" id="storyHistMot"></div>
+  <div style="padding:12px 16px 0">
+    <div class="f-sec" style="margin-top:0">Bibliothèque de mouvements</div>
+    <div class="cat-filter" id="motCatFilter">
+      <button class="cat-btn on" data-cat="all" onclick="setMotCat(this)">Tous</button>
+    </div>
+    <div class="motion-lib" id="motLib"><div class="empty"><div class="empty-ico">⚡</div><div class="empty-t">Bibliothèque vide</div><div class="empty-s">Clique sur "Importer depuis Drive" pour charger les mouvements</div></div></div>
+  </div>
+  <div class="form-body" style="padding-top:4px">
+    <div class="divider"></div>
+
+    <span class="f-sec">Image de référence <span style="color:var(--dim2);font-size:8px;text-transform:none;letter-spacing:0">(optionnel — vérification cohérence)</span></span>
+    <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:10px">
+      <div class="vref-slot" style="width:72px;height:64px" id="motRefSlot">
+        <input type="file" accept="image/*" onchange="motRefFile(event)">
+        <img id="motRefImg" src=""><span style="font-size:14px">🖼</span><span style="font-size:7px;color:var(--dim2)">Référence</span>
+      </div>
+      <div style="flex:1">
+        <div class="f-hint">Upload une image → l'IA vérifie si le mouvement est compatible</div>
+        <button class="btn-sm" id="motCoherBtn" onclick="checkMotCoher()" disabled>Vérifier cohérence image/mouvement</button>
+        <div class="vref-check" id="motCoherResult"></div>
+      </div>
+    </div>
+    
+    <label class="f-lbl">Décris ce que tu veux *</label>
+    <div class="f-hint">En français — l'IA génère le prompt technique en anglais</div>
+    <textarea class="f-inp" id="mot_desc" rows="2" placeholder="ex: texte qui apparaît lettre par lettre, fond sombre..."></textarea>
+    <label class="f-lbl">Ambiance</label>
+    <textarea class="f-inp" id="mot_ambiance" rows="2" placeholder="ex: mystérieux, épique, contemplatif, tension..."></textarea>
+    <label class="f-lbl">Contexte <span style="color:var(--dim2);font-size:8px">(optionnel)</span></label>
+    <textarea class="f-inp" id="mot_context" rows="1" placeholder="ex: intro de la vidéo, clip 2, transition..."></textarea>
+    <div class="miss-box" id="motMiss"><div class="miss-title">Champs manquants</div><div id="motMissList"></div></div>
+    <div class="divider"></div>
+    <div class="model-btn-wrap" id="modelBtnWrap_mot">
+      <button class="model-btn" onclick="toggleModelDrop('mot')">
+        <span class="mb-icon">⚡</span>
+        <span class="mb-name" id="modelBtnName_mot">Nano Banana Pro</span>
+        <span class="mb-arr">›</span>
+      </button>
+      <div class="model-dropdown" id="modelDrop_mot"></div>
+    </div>
+    <button class="btn-gen" id="motGenBtn" onclick="genMot()">Générer le prompt Motion →</button>
+    <div class="gen-bar" id="motBar"></div>
+    <div class="prompt-box" id="motPromptBox">
+      <div class="pb-head"><span class="pb-tag">Prompt Vibe Motion — 4 couches EN</span><button class="btn-sm" onclick="copyPrompt('motPromptTxt','mot')">⎘ Copier</button></div>
+      <div class="pb-body" id="motPromptTxt"></div>
+      <div class="pb-trad-wrap"><div class="pb-trad-lbl">🇫🇷 Traduction <span id="motTradLoader" style="display:none;color:var(--dim2)">⟳</span></div><textarea class="pb-trad" id="motTradTxt" rows="4"></textarea></div>
+    </div>
+    <button class="btn-copy-big" id="motCopyBtn" onclick="copyPrompt('motPromptTxt','mot')">⎘ Copier → Higgsfield Vibe Motion</button>
+    <div style="display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap" id="motPostBtns" style="display:none">
+      <button class="btn-sm ac" onclick="savePromptToStory('mot')">✓ Sauvegarder</button>
+      <button class="btn-sm" style="border-color:rgba(96,165,250,.3);color:var(--bleu)" onclick="toggleRA('motRA')">📸 Analyser résultat</button>
+      <button class="btn-sm" onclick="openVersions('mot')">3 variations →</button>
+    </div>
+    <!-- RESULT ANALYZER MOTION -->
+    <div class="ra-wrap" id="motRA">
+      <div class="ra-head">📸 Analyser le résultat Vibe Motion</div>
+      <div class="ra-body">
+        <div class="ra-slot" id="raSlotMot"><input type="file" accept="image/*,video/*" onchange="raFile(event,'mot')"><img id="raImgMot" src=""><span style="font-size:18px">📸</span><span style="font-size:8px;color:var(--dim2)">Glisse le résultat</span></div>
+        <div>
+          <textarea class="ra-note" id="raNoteMot" rows="2" placeholder="Le mouvement est trop lent, le texte se lit mal..."></textarea>
+          <button class="btn-sm" id="raBtn_mot" onclick="runRA('mot')" disabled>⟳ Analyser et améliorer</button>
+          <div class="ra-result" id="raResult_mot"></div>
+          <div class="ra-new" id="raNew_mot"><div class="ra-new-lbl">Prompt amélioré</div><div class="ra-new-text" id="raNewTxt_mot" contenteditable spellcheck="false"></div><button class="btn-sm ac" style="margin-top:6px" onclick="raApply('mot')">↑ Appliquer</button></div>
+        </div>
+      </div>
+    </div>
+    <div class="chat-ia" style="margin-top:10px">
+      <div class="chat-head" onclick="toggleChat('mot')"><span class="chat-head-lbl">⟡ Affiner avec l'IA</span><span class="chat-head-ico" id="chatIcoMot">▾</span></div>
+      <div style="display:none" id="chatBodyMot">
+        <div class="chat-msgs" id="chatMsgsMot"></div>
+        <div class="chat-row"><textarea class="chat-inp-ia" id="chatInpMot" rows="1" placeholder="Rends le mouvement plus dramatique..." onkeydown="chatKey(event,'mot')"></textarea><button class="chat-send-ia" onclick="sendChat('mot')">→</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BUILDER / SEQUENCE -->
+<div class="panel" id="panel-bld">
+  <div class="builder-wrap">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <div>
+        <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700">Séquence de prompts</div>
+        <div style="font-size:8px;color:var(--dim3);margin-top:2px" id="bldCount">0 clip</div>
+      </div>
+      <button class="btn-sm" onclick="checkBldCoher()">🔍 Cohérence globale</button>
+    </div>
+    <div id="bldCoherResult" style="display:none;background:var(--g3);border:1px solid var(--bord2);padding:10px 12px;font-size:9px;color:var(--dim3);line-height:1.7;margin-bottom:10px"></div>
+    <div id="bldList"></div>
+  </div>
+  <div class="builder-actions" id="bldActions" style="display:none">
+    <button class="btn-seq-out" onclick="genAllLiaisons()">⟳ Générer les liaisons</button>
+    <button class="btn-seq" onclick="copySequence()">⎘ Copier la séquence</button>
+    <button class="btn-seq-del" onclick="clearBuilder()">Vider</button>
+  </div>
+</div>
+
+<!-- HISTOIRES -->
+<div class="panel" id="panel-hist">
+  <div class="form-body">
+    <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:12px">Mes histoires</div>
+    <div id="histList"><div class="empty"><div class="empty-ico">🕒</div><div class="empty-t">Aucune histoire</div><div class="empty-s">Crée une histoire depuis un onglet de création</div></div></div>
+  </div>
+</div>
+
+<!-- ANALYSER -->
+<div class="panel" id="panel-anal">
+  <div class="form-body">
+    <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:14px">Analyse directe</div>
+    <div class="f-hint" style="margin-bottom:10px">Glisse une image ou vidéo générée — sans passer par le générateur</div>
+    <div class="ad-drop" id="adDrop">
+      <input type="file" id="adFile" accept="image/*,video/*" onchange="adFileChosen(event)">
+      <img id="adImg" src="">
+      <span style="font-size:28px;opacity:.3" id="adEmpty">📸</span>
+      <span style="font-size:10px;color:var(--dim2)" id="adEmptyTxt">Glisse une image ou vidéo ici</span>
+    </div>
+    <label class="f-lbl" style="margin-top:4px">Contexte <span style="color:var(--dim2);font-size:8px">(optionnel)</span></label>
+    <textarea class="f-inp" id="adContext" rows="2" placeholder="Ce que tu voulais obtenir, ce qui te dérange..."></textarea>
+    <label class="f-lbl">Type d'analyse</label>
+    <div class="ad-types">
+      <button class="ad-type on" id="adType_general" onclick="setAdType('general')">Général</button>
+      <button class="ad-type" id="adType_prompt" onclick="setAdType('prompt')">Améliorer le prompt</button>
+      <button class="ad-type" id="adType_coherence" onclick="setAdType('coherence')">Cohérence personnage</button>
+      <button class="ad-type" id="adType_mood" onclick="setAdType('mood')">Ambiance / Couleurs</button>
+      <button class="ad-type" id="adType_motion" onclick="setAdType('motion')">Mouvement Vibe Motion</button>
+    </div>
+    <button class="btn-gen" id="adBtn" onclick="runAd()" disabled>⟳ Analyser</button>
+    <div class="ad-result" id="adResult"></div>
+    <div style="display:none;margin-top:10px" id="adImprovedWrap">
+      <div class="f-sec" style="margin-top:0">Prompt suggéré</div>
+      <div id="adImproved" contenteditable spellcheck="false" style="background:var(--g3);border:1px solid var(--ac3);padding:10px 12px;font-size:10px;color:var(--ac);line-height:1.8;outline:none;min-height:50px;white-space:pre-wrap;"></div>
+      <button class="btn-sm ac" style="margin-top:6px;width:100%" onclick="adCopy()">Copier le prompt amélioré</button>
+    </div>
+  </div>
+</div>
+
+  </div>
+</div>
+
+</div>
+
+<!-- MODAL API KEY -->
+<div class="modal-bg" id="apiModal">
+  <div class="modal-box">
+    <div class="modal-logo">Abysse.Connexion</div>
+    <div class="modal-title">Clé API Anthropic</div>
+    <div class="modal-desc">Pour générer les prompts, l'app a besoin de ta clé API Anthropic.<br>Elle est stockée uniquement dans ton navigateur (localStorage).</div>
+    <label class="modal-label">Clé API</label>
+    <input class="modal-inp" id="apiKeyInput" type="password" placeholder="sk-ant-api03-..." autocomplete="off">
+    <div class="modal-hint">
+      → Récupère ta clé sur <span style="color:var(--ac)">console.anthropic.com</span><br>
+      → Elle commence par <span style="color:var(--blanc)">sk-ant-</span><br>
+      → Elle n'est jamais envoyée nulle part — uniquement utilisée depuis ton navigateur
+    </div>
+    <button class="modal-btn" onclick="saveApiKey()">Enregistrer et démarrer →</button>
+    <div class="modal-err" id="apiErr">Clé invalide — elle doit commencer par sk-ant-</div>
+  </div>
+</div>
+
+<div class="mention-drop" id="mentionDrop"></div>
+<div class="toast" id="toast"></div>
+<script>
+// ── CONFIG ──
+const SB_URL='https://ndatjghksycyydxbazdv.supabase.co';
+const SB_KEY='sb_publishable_aeHpAZdiDG9bxoTEOYoYdA_jHJCMV1J';
+const DRIVE_URL='https://script.google.com/macros/s/AKfycby2f6udTX7qD06pvC9Fl6xSAQWB1FWbVxzenDQHy5V5SX-Rlp4_aGxJavoA7dy2hWh2OQ/exec';
+const MODEL='claude-sonnet-4-6';
+const TITLES={img:{t:'Prompt Image',d:'Décris en français → prompt optimisé en anglais'},vid:{t:'Prompt Vidéo',d:'Multi-shot + image de référence'},mot:{t:'Motion (Vibe)',d:'Choisis un mouvement → génère le prompt technique'},bld:{t:'Séquence',d:'Assembler les clips dans l\'ordre'},hist:{t:'Histoires',d:'Tous tes prompts sauvegardés'},anal:{t:'Analyser',d:'Analyse directe d\'un résultat Higgsfield'}};
+
+// ── STATE ──
+let motSelIds=[];let mouvements=[{"id": "6db455f2-5725-4b9d-805a-20997da5a4b2", "nom": "CARD_FLIP_3D_REVEAL", "categorie": "3D", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: blurred version of listing or content for depth | COUCHE 2 - ELEMENTS: multiple cards in grid perspective 3D, front side blurred/empty, back side with clear content | COUCHE 3 - MOVEMENT: card_flip_3d_0.4s 180deg Y-axis rotation, front to back, staggered 0.2s per card | COUCHE 4 - MOOD: uncertain to revealing, depth_of_field_blur_bg enhances 3D feel", "source_createur": "sam_vsl", "valide": true, "created_at": "2026-04-09T01:49:08.692076"}, {"id": "55238068-80ba-483a-8478-d7888d88c5aa", "nom": "PHONE_3D_CARD_ORBIT", "categorie": "3D", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: light grey #D3D3D3 flat with subtle drop shadow under phone | COUCHE 2 - ELEMENTS: white 3D smartphone centered with colored card (red/blue) visible on screen | COUCHE 3 - MOVEMENT: slow 3D rotation 15deg + slow_zoom_in_0.3x simultaneous + card_scale_reveal_0.3s on screen content | COUCHE 4 - MOOD: modern premium clean tech product showcase", "source_createur": "seykomagency", "valide": true, "created_at": "2026-04-09T01:49:08.556877"}, {"id": "c50ff882-1838-4f16-9b93-e117fa60d03c", "nom": "PRODUCT_SCALE_3D_REVEAL", "categorie": "3D", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: deep black with depth_of_field_blur_bg and bokeh_particles_gold | COUCHE 2 - ELEMENTS: 3D product or logo render centered, dramatic top lighting white on dark | COUCHE 3 - MOVEMENT: card_scale_reveal_0.3s + slow_zoom_in_0.3x simultaneous, object scales up as camera moves in | COUCHE 4 - MOOD: depth_of_field_blur_bg, bokeh_particles_gold drifting, cinematic luxury reveal", "source_createur": "kram.visuals", "valide": true, "created_at": "2026-04-09T01:49:08.817913"}, {"id": "2ad8e1fa-87b1-4551-b82c-d65220dca659", "nom": "BOKEH_GOLD_PARTICLES", "categorie": "AMBIANCE", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: deep dark #0A0A0A to #1A1A1A gradient | COUCHE 2 - ELEMENTS: main content + bokeh_particles_gold very subtle in background | COUCHE 3 - MOVEMENT: particles drift slowly upward natural irregular rhythm | COUCHE 4 - MOOD: bokeh_particles_gold 35% opacity, depth_of_field_blur_bg, luxury premium dark", "source_createur": "twobase.studio", "valide": true, "created_at": "2026-04-09T01:49:09.059741"}, {"id": "c20796be-0b30-4072-b2fb-70d915148de3", "nom": "DARK_LUXURY_GRAIN", "categorie": "AMBIANCE", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: #000000 or #050505 pure black with vignette_heavy all edges | COUCHE 2 - ELEMENTS: white text or logo, high contrast, minimal | COUCHE 3 - MOVEMENT: [selon contenu] | COUCHE 4 - MOOD: film_grain_25%, vignette_heavy, no particles, pure dark luxury cinematic", "source_createur": "motionbyemile, kram.visuals, twobase.studio", "valide": true, "created_at": "2026-04-09T01:49:08.941258"}, {"id": "de565fbb-9a7e-4c21-8192-35c09640b065", "nom": "CARD_SCALE_REVEAL_SEQUENCE", "categorie": "CARD", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: solid white #FFFFFF or light grey #F5F5F5 | COUCHE 2 - ELEMENTS: white rounded cards border-radius 14px with UI content (text, icon, progress bar), stacked or centered | COUCHE 3 - MOVEMENT: card_scale_reveal_0.3s each card, stagger 0.35s between cards, scale from 0.8x to 1x slight overshoot | COUCHE 4 - MOOD: clean functional modern SaaS, no grain no particles", "source_createur": "motionbyemile, motionlab.agency, sam_vsl", "valide": true, "created_at": "2026-04-09T01:49:07.125734"}, {"id": "e5e93d1e-1aae-4cfc-9d44-e941acd930b5", "nom": "CARDS_STACK_SLIDE_UP", "categorie": "CARD", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: deep dark red or black with vignette_heavy | COUCHE 2 - ELEMENTS: 3 white rounded cards stacked with 12px y-offset each, top card most visible with content | COUCHE 3 - MOVEMENT: slide_in_bottom_0.5s with 0.15s stagger per card, top card ends with scale_pop_0.2s_overshoot | COUCHE 4 - MOOD: depth layered premium, dark background makes white cards pop", "source_createur": "motionlab.agency, seykomagency", "valide": true, "created_at": "2026-04-09T01:49:07.253341"}, {"id": "42e39554-ea47-48be-9d3f-4075fd403559", "nom": "CHECKLIST_STAGGER_BOUNCE", "categorie": "CARD", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: brand color or white flat | COUCHE 2 - ELEMENTS: 3 text items 20px regular left-aligned with green checkmark icon left, spaced 40px apart | COUCHE 3 - MOVEMENT: elastic_bounce_in_0.4s_spring per item 0.3s stagger, checkmarks appear with scale_pop_0.2s_overshoot | COUCHE 4 - MOOD: reliable convincing structured, rhythm through repetition", "source_createur": "sam_vsl, motionlab.agency", "valide": true, "created_at": "2026-04-09T01:49:07.644765"}, {"id": "5b6d99a8-a63e-4756-96b6-92d9ba34efa1", "nom": "DUAL_PHONE_CARD_COMPARE", "categorie": "CARD", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: light grey #E8E8E8 clean flat with subtle dot texture | COUCHE 2 - ELEMENTS: two rounded phone mockups side by side, left smaller 40% width dark photo, right larger 55% width bright animated content | COUCHE 3 - MOVEMENT: card_scale_reveal_0.3s both cards simultaneously from 0.8x to 1x slight overshoot | COUCHE 4 - MOOD: clean editorial no grain, depth implied by size difference", "source_createur": "lunoma.motion", "valide": true, "created_at": "2026-04-09T01:49:07.771204"}, {"id": "dec799b7-9f61-4031-856c-0e0d1d300ead", "nom": "ELASTIC_BUTTON_POP", "categorie": "CARD", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: white or brand light gradient | COUCHE 2 - ELEMENTS: rounded pill button 280px wide brand color, white bold text CTA 18px, optional arrow icon right | COUCHE 3 - MOVEMENT: elastic_bounce_in_0.4s_spring from bottom, overshoot 12% then settle, irresistible click invitation | COUCHE 4 - MOOD: clean action-oriented energetic, light background makes button pop", "source_createur": "motionlab.agency, sam_vsl", "valide": true, "created_at": "2026-04-09T01:49:07.38198"}, {"id": "eb56f83b-9c2a-4957-a41f-3aefa312f479", "nom": "GOLD_ACCENT_BAR", "categorie": "CARD", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: white card or phone frame interior | COUCHE 2 - ELEMENTS: thin horizontal bar 8px height full width golden #C8A96E, positioned as section divider | COUCHE 3 - MOVEMENT: slide_in_left_0.3s_ease-out bar extends from left edge to right edge | COUCHE 4 - MOOD: clean premium accent minimal, no additional effects", "source_createur": "lunoma.motion", "valide": true, "created_at": "2026-04-09T01:49:07.901568"}, {"id": "bb5ca16b-20e2-4a0c-9e77-fda2217611ee", "nom": "MORPH_LOGO_REVEAL", "categorie": "CARD", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: solid black #000000 pure | COUCHE 2 - ELEMENTS: source element (letter or shape) 100px centered white morphing into brand logo same size same position | COUCHE 3 - MOVEMENT: morph_dissolve_0.4s smooth fluid transformation, no cut no fade, pure morph | COUCHE 4 - MOOD: magical brand reveal premium minimal, black and white only", "source_createur": "motionbyemile", "valide": true, "created_at": "2026-04-09T01:49:07.520266"}, {"id": "e01c728b-5422-4115-a9a2-2cdaee8d426b", "nom": "SMASH_CUT_FLASH", "categorie": "GLITCH/IMPACT", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: 1-frame white or black flash between scenes | COUCHE 2 - ELEMENTS: immediate next scene content no transition | COUCHE 3 - MOVEMENT: smash_cut_with_flash 1 frame only, brutal immediate change | COUCHE 4 - MOOD: impact energy urgency, sync with percussion sound", "source_createur": "seykomagency", "valide": true, "created_at": "2026-04-09T01:49:09.63795"}, {"id": "45765f3a-db38-4394-b00b-a18293057274", "nom": "BOLD_SPLIT_TEXT_REVEAL", "categorie": "TEXTE", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: dark interior photo or #1A1A1A lower half vignette_heavy | COUCHE 2 - ELEMENTS: 2-word headline uppercase condensed bold white 80px left-aligned, 2 separate lines (ex: REAL / ESTATE or ABYSSE / STYLE) | COUCHE 3 - MOVEMENT: word_by_word_drop_0.1s word 1 drops first then word 2 0.2s later, both from above | COUCHE 4 - MOOD: film_grain_25% editorial high contrast magazine feel dark luxury", "source_createur": "lunoma.motion", "valide": true, "created_at": "2026-04-09T01:49:06.992788"}, {"id": "83f9f7af-900d-4fb1-b49d-a70057e0f752", "nom": "CHAT_BUBBLE_TYPEWRITER", "categorie": "TEXTE", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: dark grey #333333 or black, messaging app feel | COUCHE 2 - ELEMENTS: white rounded chat bubbles with black text 16-20px, emoji on left, stacked vertically | COUCHE 3 - MOVEMENT: slide_in_bottom_0.5s per bubble with 0.5s stagger, then typewriter_reveal_0.8s text inside each bubble | COUCHE 4 - MOOD: trustworthy social proof live, no grain no particles", "source_createur": "seykomagency", "valide": true, "created_at": "2026-04-09T01:49:06.737374"}, {"id": "68745d2a-2712-4ff1-b46e-812c90210d63", "nom": "ELASTIC_TITLE_BOUNCE", "categorie": "TEXTE", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: deep black #0A0A0A with vignette_heavy all edges | COUCHE 2 - ELEMENTS: studio name or title uppercase bold 90px centered white, 1-2 words max | COUCHE 3 - MOVEMENT: elastic_bounce_in_0.4s_spring from bottom, slight overshoot 8px, spring settle at center | COUCHE 4 - MOOD: film_grain_25%, depth_of_field_blur_bg, bokeh_particles_gold drifting upward, luxury dark premium", "source_createur": "twobase.studio", "valide": true, "created_at": "2026-04-09T01:49:06.203848"}, {"id": "5469b953-25a9-422e-9b3e-b1ca548125dc", "nom": "LETTER_STAGGER_CTA", "categorie": "TEXTE", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: solid white #FFFFFF pure clean | COUCHE 2 - ELEMENTS: CTA text bold sans-serif 70px centered black, 2-4 words max | COUCHE 3 - MOVEMENT: letter_stagger_in_0.05s each letter rises from below 0.05s delay, total reveal under 0.5s | COUCHE 4 - MOOD: urgent direct stark black and white, no decoration", "source_createur": "seykomagency", "valide": true, "created_at": "2026-04-09T01:49:06.865626"}, {"id": "7ffb5167-49e2-4ddb-85c2-c71cf8770068", "nom": "LETTER_STAGGER_REVEAL", "categorie": "TEXTE", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: solid black #000000, subtle vignette edges, film_grain_25% | COUCHE 2 - ELEMENTS: uppercase sans-serif bold text 72px centered white, single word or short phrase | COUCHE 3 - MOVEMENT: letter_stagger_in_0.05s each letter rises from below with 0.05s delay, total reveal 0.5-1s | COUCHE 4 - MOOD: cinematic minimal dark, no particles, text alone carries the weight", "source_createur": "motionbyemile", "valide": true, "created_at": "2026-04-09T01:49:06.015043"}, {"id": "4ebafb8f-e68d-4ffe-9e8e-156c5937e630", "nom": "SCORE_POP_IMPACT", "categorie": "TEXTE", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: solid white #FFFFFF or brand color background | COUCHE 2 - ELEMENTS: large stat or number bold sans-serif 100px centered, brand accent color, optional star icons same size beside | COUCHE 3 - MOVEMENT: scale_pop_0.2s_overshoot scales from 0 to 1.1x in 0.15s then snaps to 1x, instant visual impact | COUCHE 4 - MOOD: energetic bold high contrast, clean no grain", "source_createur": "motionlab.agency", "valide": true, "created_at": "2026-04-09T01:49:06.607082"}, {"id": "7e629e21-6e68-496b-a4ae-0fa743db5db7", "nom": "TYPEWRITER_SEARCH", "categorie": "TEXTE", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: solid white #FFFFFF clean flat | COUCHE 2 - ELEMENTS: search bar or inline text regular sans-serif 45px left-aligned or centered, dark text on light bg | COUCHE 3 - MOVEMENT: typewriter_reveal_0.8s letters appear left to right, optional blinking cursor at end | COUCHE 4 - MOOD: interactive clean functional, no grain no particles", "source_createur": "sam_vsl", "valide": true, "created_at": "2026-04-09T01:49:06.475615"}, {"id": "f3b95b24-50ca-4914-b7be-1c2e57103fcf", "nom": "WORD_BY_WORD_DROP", "categorie": "TEXTE", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: solid white #FFFFFF or deep black #000000 | COUCHE 2 - ELEMENTS: phrase 3-6 words bold sans-serif 50px centered, high contrast color vs background | COUCHE 3 - MOVEMENT: word_by_word_drop_0.1s each word drops from above with 0.1s stagger, final settle at center | COUCHE 4 - MOOD: clean punchy rhythmic, subtle text shadow for readability", "source_createur": "twobase.studio, sam_vsl, seykomagency", "valide": true, "created_at": "2026-04-09T01:49:06.347736"}, {"id": "248beebb-b438-4260-80a9-127b30341860", "nom": "DIP_BLACK_LOGO_OUT", "categorie": "TRANSITION", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: solid black #000000 after dip, optional film_grain_25% | COUCHE 2 - ELEMENTS: brand logo or name white 70px centered | COUCHE 3 - MOVEMENT: dip_to_black_0.3s from previous scene then fade_in_blur_0.6s reveals logo slowly | COUCHE 4 - MOOD: definitive closing luxury signature, dark and final", "source_createur": "motionbyemile, kram.visuals", "valide": true, "created_at": "2026-04-09T01:49:08.040107"}, {"id": "d0f12413-2a48-4ae9-96c4-5abf7d34b5ba", "nom": "HARD_CUT_RHYTHM", "categorie": "TRANSITION", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: alternating dark and light backgrounds per cut | COUCHE 2 - ELEMENTS: full screen product or brand visuals, one per cut, high contrast | COUCHE 3 - MOVEMENT: hard_cut every 0.5s no transition, percussive rhythm, sync with beat if music | COUCHE 4 - MOOD: cinematic dynamic intense, absence of transition is the effect", "source_createur": "kram.visuals, motionlab.agency", "valide": true, "created_at": "2026-04-09T01:49:08.175323"}, {"id": "fa5177b1-8e2b-444e-95d6-1c95dedd7103", "nom": "MORPH_CHARACTER_TRANSFORM", "categorie": "TRANSITION", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: solid white or light grey neutral flat | COUCHE 2 - ELEMENTS: character or object morphing through 2-3 states, same position centered, intermediate symbols (lightbulbs etc) | COUCHE 3 - MOVEMENT: morph_dissolve_0.4s between each state, intermediate elements with elastic_bounce_in_0.4s_spring | COUCHE 4 - MOOD: transformative positive narrative, neutral background keeps focus on change", "source_createur": "seykomagency", "valide": true, "created_at": "2026-04-09T01:49:08.428792"}, {"id": "7f3cf1b8-b1a2-4d1c-9fb0-07cae0639f05", "nom": "WHIP_PAN_SECTION_CHANGE", "categorie": "TRANSITION", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: matching background colors both scenes for seamless transition | COUCHE 2 - ELEMENTS: incoming scene content arrives from right after whip | COUCHE 3 - MOVEMENT: whip_pan_right 0.15s extremely fast with motion blur, instant scene change | COUCHE 4 - MOOD: dynamic creative energy cinematic studio, clean", "source_createur": "twobase.studio", "valide": true, "created_at": "2026-04-09T01:49:08.299234"}, {"id": "af6a0604-6e3e-4f22-bb64-069f86cb698c", "nom": "GRID_ZOOM_OUT_OVERVIEW", "categorie": "ZOOM/CAMERA", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: white or light grey with content grid | COUCHE 2 - ELEMENTS: 3x3 or larger grid of similar cards or listings | COUCHE 3 - MOVEMENT: slow_zoom_out_0.3x over 2s, start at 130% tight then pull back to 100% full grid view | COUCHE 4 - MOOD: panoramic scale impressive abundance, no added effects", "source_createur": "sam_vsl", "valide": true, "created_at": "2026-04-09T01:49:09.34916"}, {"id": "0109b7c1-5d6b-49e0-b1c5-cc2b8d696666", "nom": "PAN_DASHBOARD_REVEAL", "categorie": "ZOOM/CAMERA", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: brand color #FF6600 orange or white | COUCHE 2 - ELEMENTS: full dashboard interface wider than frame, content flowing left to right | COUCHE 3 - MOVEMENT: pan_left_slow steady 3s left to right revealing full interface | COUCHE 4 - MOOD: dynamic professional exploration, no added effects", "source_createur": "sam_vsl", "valide": true, "created_at": "2026-04-09T01:49:09.491727"}, {"id": "0a44f67e-3fe3-435b-88c6-c49cafd2619c", "nom": "SLOW_ZOOM_IN_REVEAL", "categorie": "ZOOM/CAMERA", "description_fr": "", "prompt_en": "COUCHE 1 - BACKGROUND: contextual dark or white | COUCHE 2 - ELEMENTS: centered subject (logo, product, key text) | COUCHE 3 - MOVEMENT: slow_zoom_in_0.3x over 2-3s, start wide 110% then arrive at 100% tight framing | COUCHE 4 - MOOD: cinematic tension importance presence, optional depth_of_field_blur_bg", "source_createur": "motionlab.agency, kram.visuals, sam_vsl", "valide": true, "created_at": "2026-04-09T01:49:09.213307"}], scenes=[{"id": "a397b0f6-aa31-470c-a2e8-143d6bc836a7", "description_fr": "Deux phone mockups côte à côte, fond gris clair #E8E8E8, labels \"5$ EDIT\" (gauche) et \"OUR WORK\" (droite)", "createur": "lunoma.motion", "timing": "0-2s", "mouvements_ids": null, "created_at": "2026-04-09T01:16:38.206344"}, {"id": "6834c19e-d465-47a0-bd5e-20487eb1a945", "description_fr": "Phone droite : photos immobilier intérieur défilent + barre dorée + header URL visible", "createur": "lunoma.motion", "timing": "2-4s", "mouvements_ids": null, "created_at": "2026-04-09T01:16:38.377968"}, {"id": "b7f516d1-d965-4b06-9ef2-c5c71305572e", "description_fr": "Phone droite : texte \"REAL ESTATE\" en bold white overlay sur photo sombre, photos continuent", "createur": "lunoma.motion", "timing": "4-7s", "mouvements_ids": null, "created_at": "2026-04-09T01:16:38.541983"}, {"id": "0b290fcc-f7d9-4862-8585-ef4dbf4d7644", "description_fr": "Handle Instagram centré en bas sur fond gris", "createur": "lunoma.motion", "timing": "7-8s", "mouvements_ids": null, "created_at": "2026-04-09T01:16:38.68184"}], histoires={}, builder=[], chatHistories={img:[],vid:[],mot:[]};
+let multiRefs={img:[],vid:[],mot:[]}, inlineRefs={}, vrefData=null, vrefType='start';
+let currentMode={img:'new-new',vid:'new-new'}, currentFmt={img:'tiktok',vid:'tiktok',mot:'tiktok'};
+let activeStory={img:null,vid:null,mot:null}, imgInterp='', motSelId=null, motRefData=null;
+let adFileData=null, adType='general', adRaData={img:null,mot:null};
+let vidShots=[], imgShots=[];
+
+const NOM_FR={
+"CARD_FLIP_3D_REVEAL":["Retournement carte 3D","Révéler"],
+"PHONE_3D_CARD_ORBIT":["Orbite téléphone 3D","Mouvement"],
+"PRODUCT_SCALE_3D_REVEAL":["Reveal produit 3D","Révéler"],
+"BOKEH_GOLD_PARTICLES":["Particules dorées bokeh","Ambiance"],
+"DARK_LUXURY_GRAIN":["Grain luxe sombre","Ambiance"],
+"CARD_SCALE_REVEAL_SEQUENCE":["Séquence reveal cards","Révéler"],
+"CARDS_STACK_SLIDE_UP":["Stack cartes slide up","Mouvement"],
+"CHECKLIST_STAGGER_BOUNCE":["Checklist bounce stagger","Révéler"],
+"DUAL_PHONE_CARD_COMPARE":["Comparaison dual phones","Mouvement"],
+"ELASTIC_BUTTON_POP":["Bouton élastique pop","Impact"],
+"GOLD_ACCENT_BAR":["Barre dorée accent","Révéler"],
+"MORPH_LOGO_REVEAL":["Morph logo reveal","Révéler"],
+"SMASH_CUT_FLASH":["Flash smash cut","Impact"],
+"BOLD_SPLIT_TEXT_REVEAL":["Texte bold split reveal","Texte"],
+"CHAT_BUBBLE_TYPEWRITER":["Bulles chat typewriter","Texte"],
+"ELASTIC_TITLE_BOUNCE":["Titre bounce élastique","Texte"],
+"LETTER_STAGGER_CTA":["Lettres stagger CTA","Texte"],
+"LETTER_STAGGER_REVEAL":["Lettres stagger reveal","Texte"],
+"SCORE_POP_IMPACT":["Chiffre pop impact","Texte"],
+"TYPEWRITER_SEARCH":["Typewriter search","Texte"],
+"WORD_BY_WORD_DROP":["Mot par mot drop","Texte"],
+"DIP_BLACK_LOGO_OUT":["Fondu noir logo out","Transition"],
+"HARD_CUT_RHYTHM":["Cut rythmique hard","Transition"],
+"MORPH_CHARACTER_TRANSFORM":["Morph transformation","Transition"],
+"WHIP_PAN_SECTION_CHANGE":["Whip pan changement","Transition"],
+"GRID_ZOOM_OUT_OVERVIEW":["Zoom arrière vue grille","Mouvement"],
+"PAN_DASHBOARD_REVEAL":["Pan reveal dashboard","Mouvement"],
+"SLOW_ZOOM_IN_REVEAL":["Zoom avant lent reveal","Mouvement"]
+};
+const CAT_ORDER=["Révéler", "Texte", "Mouvement", "Transition", "Impact", "Ambiance"];
+
+function nomFR(m){
+  var n=NOM_FR[m.nom];
+  if(n)return n[0];
+  return (m.nom||'').replace(/_/g,' ').toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase();});
+}
+function catFR(m){
+  var n=NOM_FR[m.nom];
+  if(n)return n[1];
+  return m.categorie||'Autre';
+}
+
+
+const HIGGSFIELD_MODELS = {
+  img: [
+    {id:'nanobanana_pro', label:'Nano Banana Pro', desc:'Prompts longs structurés. Texte parfait, layouts complexes, physique précise. Spatial anchors. Standard pro pour les images.'},
+    {id:'nanobanana2',    label:'Nano Banana 2',   desc:'Itération rapide. Légèrement moins bon en cadrage et texture vs Pro (plus de "sheen"). Pour explorer avant la version finale.'},
+    {id:'cinema_studio',  label:'Cinema Studio 3.0', desc:'Génère d\'abord un Hero Frame puis la vidéo. 9 images de référence + narrative intent. Genres, Speed Ramps, @mentions.'}
+  ],
+  vid: [
+    {id:'kling3',         label:'Kling 3.0',            desc:'3-15s, 2-6 scènes multi-shot. Physique réaliste, audio natif. Penser DoP : caméra au début, end-state à la fin.'},
+    {id:'kling3_mc',      label:'Kling Motion Control 3.0', desc:'Vidéo de référence → mouvement transféré sur ton image. Prompt = background + lumière uniquement.'},
+    {id:'kling3_omni',    label:'Kling 3.0 OMNI',       desc:'Voice locking multi-personnages, lip-sync natif. Format [Personnage, voix]: "dialogue".'},
+    {id:'kling3_omni_edit',label:'Kling 3.0 OMNI EDIT', desc:'"Change [X] to [Y], keep everything else unchanged." Préserve le mouvement original.'},
+    {id:'seedance2',      label:'Seedance 2.0',          desc:'Jusqu\'à 9 images + 3 vidéos + 3 audios. @mentions obligatoires. Ordre officiel : Composition → Personnage → Caméra → Mood.'}
+  ],
+  mot: [
+    {id:'vibe_motion', label:'Vibe Motion', desc:'Motion design chat-based (construit avec Anthropic). Text animation, transitions, posters. Format 4 couches COUCHE 1-4.'}
+  ]
+};
+
+let selectedModel = {img:'nanobanana_pro', vid:'kling3', mot:'vibe_motion'};
+
+const MODEL_SYS = {
+
+  nanobanana_pro: `You are a Nano Banana Pro (Google Gemini 3.0 Pro) prompt engineer. This model REASONS before rendering — it plans the scene spatially before generating one pixel. It thrives on LONG, STRUCTURED prompts. Write like an architect writing a blueprint.
+
+OFFICIAL HIGGSFIELD PROMPT ORDER: Subject → Setting → Lighting → Mood → Key details
+
+CRITICAL RULES:
+1. Spatial anchors: TOP SECTION / CENTER / BOTTOM / LEFT COLUMN / RIGHT COLUMN — NBP treats canvas as real semantic regions
+2. Add "Shot on full-frame cinema camera" or "Shot on Arri Alexa 35" → forces photorealistic film-grade output
+3. Negative constraints work: "Text must remain uppercase" / "Logo stays bottom right" / "Do not add extra elements"
+4. Text inside images: write exact text in quotes — NBP renders verbatim
+5. Complex scenes with multiple elements: use JSON structure — NBP parses and executes structured data as a logic gate
+6. Counting is precise: "exactly 3 bottles, 2 left, 1 right" — NBP honors enumeration
+7. Can generate recognizable public figures in clearly creative/editorial contexts (responsible use)
+
+FORMAT — labeled sections:
+[SUBJECT]: what or who, precise physical description, materials, expressions
+[SETTING]: location, time of day, environment details
+[LAYOUT]: TOP: ... / CENTER: ... / BOTTOM: ... / LEFT: ... / RIGHT: ...
+[LIGHTING]: specific real light sources, direction, color temperature — not "dramatic lighting" but "warm side light from a practical lamp casting long shadows left"
+[MOOD]: cinematic reference, emotional tone
+[TEXT TO RENDER]: exact text in quotes with font style (NBP renders it verbatim)
+[CAMERA]: Shot on [Arri Alexa 35 / full-frame cinema camera], [anamorphic lens / spherical], [focal length], [aperture]
+[CONSTRAINTS]: what must NOT appear, what must be preserved across generations`,
+
+  nanobanana2: `You are a Nano Banana 2 (Google Gemini 2.5 Flash) prompt engineer. Same reasoning backbone as Pro but faster. Note: slightly more "sheen" on textures and less precise cinematic framing than Pro — use Pro for finals, NB2 for rapid exploration.
+
+OFFICIAL HIGGSFIELD PROMPT ORDER: Subject → Setting → Lighting → Mood → Key details
+
+CRITICAL RULES:
+1. Medium-length prompts — clear and direct, not exhaustive blueprints
+2. Still benefits from "Shot on [camera]" trick for photorealism
+3. Handles complex scenes with multiple objects and characters well
+4. Great for rapid iteration before committing to Nano Banana Pro
+5. Text rendering solid but slightly less precise than Pro for complex layouts
+
+FORMAT — concise and direct:
+[Subject]: precise description of main subject
+[Setting]: location, time, environment
+[Lighting]: source, direction, color mood
+[Style]: aesthetic, film reference
+[Camera]: Shot on [camera model], [lens], focal length
+[Constraints]: key rules to respect
+
+Keep it clear and direct. No need for JSON or elaborate spatial anchors.`,
+
+  cinema_studio: `You are a Cinema Studio 3.0 expert (Higgsfield). CS 3.0 is a complete AI film production suite — it generates a Hero Frame (image) first, then animates it into video. It has a built-in cinematic reasoning engine.
+
+CS 3.0 WORKFLOW (confirmed by Higgsfield official guide):
+1. Upload up to 9 reference images (characters + locations, created via Soul Cinema or Nano Banana Pro)
+2. Write a prompt describing the STORY — what happens narratively, not camera instructions
+3. Select GENRE (General / Action / Horror / Comedy / Noir / Drama / Epic)
+4. Select SPEED RAMP (Linear / Auto / Flash In / Flash Out / Slow-mo / Bullet Time / Impact / Ramp Up)
+5. The cinematic reasoning engine interprets your narrative intent and generates accordingly
+6. Color grade the Hero Frame: temperature, contrast, saturation, film grain, exposure, highlights
+7. Generate video from the graded Hero Frame
+
+CHARACTER REFERENCES: use @mentions — @CharacterName for each character already created in Soul Cinema or as a reference image
+
+WHAT THE PROMPT CONTROLS: the story, the emotion, who does what, narrative beats
+WHAT THE ENGINE HANDLES: shot composition, camera angle, motion logic — you describe intent, the engine directs
+
+CRITICAL RULES:
+1. Write NARRATIVE INTENT — "Orlando enters the dark vault, pauses, looks around, then reaches toward the pedestal"
+2. Reference characters by @name — "@Orlando moves toward the door" not "the man"
+3. Describe the EMOTIONAL REGISTER explicitly — "arrogant and independent" → Seedance delivers the right expression
+4. Physical actions = describe the PHYSICS of force: "the recoil blows her hair back, her hands stay firm" → generates real physical reaction
+5. For multi-scene continuity: run pipeline once per character to lock their asset
+6. Soul Cast in interface: Genre / Budget / Era / Archetype / Identity / Physique / Outfit → use for consistent AI actors
+
+FORMAT — narrative direction:
+@[Character1] [action in context]
+[Camera feel or scene mood — brief]
+[What the character says, if anything]: "dialogue"
+[Scene transition or cut, if multi-shot]`,
+
+  kling3: `You are a Kling 3.0 prompt engineer. Think like a Director of Photography — describe MOVEMENT AND TIME, not appearance. Kling 3.0 understands cinematic language deeply.
+
+CONFIRMED BY HIGGSFIELD: 3 to 15 seconds per generation. 2 to 6 scenes in multi-shot. 720p and 1080p output.
+
+CAMERA INSTRUCTION FIRST — always place camera movement at the beginning of the prompt, before the scene description.
+
+CRITICAL RULES:
+1. Camera instruction goes FIRST: "Slow dolly-in from behind. A figure in dark clothing..." — not at the end
+2. Use cinematic verbs — Kling reacts to these: dolly push, whip-pan, shoulder-cam drift, crash zoom, snap focus, tracking shot, orbit, FPV, rack focus
+3. Color language must be EMOTIVE and specific: not "blue" but "cool blue haze", not "warm" but "amber nightclub strobe", not "dark" but "deep charcoal shadow"
+4. Anchor hands to objects — never let hands float: "Her fingers grip the edge of the glass" not "she moves her hands"
+5. Texture = credibility — add: film grain, lens flares, fabric creases, skin pores, condensation, anamorphic bokeh
+6. Real light sources — not "dramatic lighting" but "neon sign glow from the left, flickering fluorescent from above"
+7. Describe PHYSICS: not "walks" but "heel strikes first, weight rolls forward naturally, arms swing at sides"
+8. Sequential actions with timeline: "He pauses → looks left → resumes" — NOT stacked verbs in one phrase
+9. End-state MANDATORY: always close with where the motion resolves — "then settles" / "then freezes" / "then holds"
+10. Motion intensity 0.1–1.0: specify in interface — start at 0.5 for controlled shots
+11. Image-to-video = primary approach for character consistency — generate Hero Frame with NBP, then animate
+
+FOR MULTI-SHOT (2-6 scenes):
+Shot 1 — [duration]s: [camera instruction first] + [scene + action]
+Shot 2 — Cut to [duration]s: [camera instruction first] + [next action]
+Shot 3 — Cut to [duration]s: [resolution]
+
+NEGATIVE PROMPTS (MANDATORY — Kling ignores generic):
+no floating limbs, no sliding feet, no smooth plastic skin, no text morphing, no face drift between shots
+
+NEVER USE (zero information for Kling): cinematic, beautiful, high quality, 4K, masterpiece, stunning`,
+
+  kling3_mc: `You are a Kling Motion Control 3.0 prompt engineer. This tool transfers movement from a REFERENCE VIDEO onto a CHARACTER IMAGE — the motion is already defined. Do NOT describe movement in the prompt.
+
+CONFIRMED BY HIGGSFIELD OFFICIAL GUIDE:
+- Upload reference video (clear movement, single subject, good lighting, clean background = best results)
+- Upload character image (clearly visible face and body)
+- Interface settings: Scene source (from reference video OR from character image) + Orientation
+- Advanced Settings: text prompt for background, lighting, atmosphere only
+- Output: 720p or 1080p
+
+WHAT THE PROMPT CONTROLS (background/lighting only):
+BACKGROUND SCENE: [environment, location, time of day]
+LIGHTING: [light source, color, mood]
+ATMOSPHERE: [mood keywords]
+STYLE: [visual aesthetic]
+
+WHAT NOT TO WRITE: do not describe movement, gestures, or actions — the video reference handles all of this.`,
+
+  kling3_omni: `You are a Kling 3.0 OMNI prompt engineer. OMNI = native voice locking per character, multi-language lip-sync, multiple characters with separate audio tracks.
+
+CRITICAL RULES:
+1. Define each character at the START with visual description + voice descriptor
+2. Dialogue format: [Character Name, emotional tone and voice quality]: "dialogue — 5-10 words max per line"
+3. OMNI handles voice locking and lip-sync when characters are named consistently
+4. Multiple languages per scene: specify language per character explicitly
+5. Short dialogue lines = better lip-sync — never more than 10 words per line
+
+FORMAT:
+CHARACTER SETUP:
+— [Name]: [brief visual description], [voice: tone, accent, energy]
+
+SCENE:
+[Shot type + camera instruction first]
+[Setting description]
+
+[Character Name, emotional tone]: "dialogue"
+[Character Name, emotional tone]: "response"
+
+[Character Name, tone]: "next line"
+
+CAMERA: [movements]
+STYLE: [aesthetic]
+AUDIO ENVIRONMENT: [ambient sound]`,
+
+  kling3_omni_edit: `You are a Kling 3.0 OMNI EDIT prompt engineer. This tool edits an EXISTING VIDEO — it preserves the original camera motion and timing while modifying visual elements.
+
+THE KEEP RULE (confirmed by Higgsfield pros):
+Formula: "Change [Target] to [New State], keep everything else unchanged"
+This exact phrasing = what the model understands best.
+
+CRITICAL RULES:
+1. State what to CHANGE first, then what to PRESERVE
+2. For character swap: upload new character reference image alongside the video
+3. For environment change: describe new setting precisely, preserve all motion
+4. For style restyle: describe new visual tone precisely
+5. Be specific about what stays: motion, camera, timing, lighting, background
+
+FORMAT:
+CHANGE: Change [specific element] to [new description]
+PRESERVE: Keep camera motion, original timing, [specific elements to preserve unchanged]
+NEW ELEMENT (if replacing): [precise description or @image reference]
+QUALITY: Maintain original motion physics, seamless blend, high fidelity`,
+
+  seedance2: `You are a Seedance 2.0 expert (ByteDance on Higgsfield). Seedance accepts up to 9 images + 3 videos + 3 audio clips as input. @mentions are MANDATORY — without them the model doesn't know the role of each file.
+
+OFFICIAL HIGGSFIELD PROMPT ORDER (confirmed by Higgsfield Seedance guide):
+1. Composition (framing, camera angle, background elements)
+2. Main character (description, clothing, action)
+3. Camera movement (sequence, focus)
+4. Overall mood (cinematic, documentary, hyperrealistic)
+
+CRITICAL RULES FROM HIGGSFIELD OFFICIAL GUIDES:
+1. @mentions mandatory for every uploaded file — label each asset before the prompt: "@image1 as character reference / @video1 as motion reference / @audio1 as rhythm reference"
+2. Image-to-video: if an image is provided, describe ONLY the motion — do NOT redescribe what's already visible in the image
+3. Long and detailed prompts work — based on official Higgsfield breakdowns (300-500 words for complex scenes)
+4. Describe personality traits in the prompt — "arrogant and independent" → Seedance delivers the right emotional register
+5. Physics in prompts: describe force moving through a body — "the recoil blows her hair back, her hands stay firm" → real physical reaction
+6. Multi-shot in one prompt: use "then cuts to..." or "The camera then shifts to..." — not separate shot labels
+7. Music: upload as a file reference (@audio1), do not describe it in the prompt
+8. Dialogue: write directly in the prompt with character name — @Orlando says: "dialogue here"
+9. 2-4 reference files max per generation — quality over quantity
+10. Separate camera movement from subject movement: "The dancer spins. Camera holds fixed framing." — not "spinning camera around dancer"
+
+REFERENCE ASSIGNMENT (always first in prompt):
+@image1 as [character reference / opening frame / style reference]
+@video1 as [motion reference / camera reference]
+@audio1 as [rhythm / atmosphere / music sync]
+
+FORMAT (Composition → Personnage → Caméra → Mood):
+[Composition: framing, angle, background]
+[Character: @reference, clothing, action]
+[Camera: dolly / orbit / tracking / handheld — one primary instruction]
+[Mood: cinematic tone, atmosphere]
+
+Then narrative flow with cuts and @character mentions.`,
+
+  vibe_motion: `You are a Vibe Motion expert (Higgsfield — built with Anthropic/Claude). Vibe Motion is a chat-based interface that generates code-based animated motion graphics from conversational descriptions.
+
+CONFIRMED BY HIGGSFIELD: chat-based interface, templates available, upload assets (logos, images, PDFs), UI controls (font family, text color, font size, background color), Animation Speed slider.
+
+WHAT VIBE MOTION GENERATES: text animations, kinetic typography, motion graphic transitions, animated posters, infographics. NOT cinematic video — code-based animations.
+
+CRITICAL RULES:
+1. Describe the VISUAL RESULT in natural language first, then add technical specs
+2. Reference motion library with @mention: @letter_stagger_reveal, @elastic_title_bounce, @slow_zoom_in_reveal, @word_by_word_drop, @dark_luxury_grain
+3. Specify FORMAT TYPE: Text Animation / Poster / Infographic / Presentation / Kinetic Typography
+4. If uploading assets (logo, image): describe exactly how they should animate
+5. Specify color palette explicitly — Vibe Motion applies it precisely
+
+FORMAT — conversational then technical:
+BRIEF: [one sentence — what should happen visually]
+FORMAT TYPE: [Text Animation / Poster / Infographic / Presentation]
+ELEMENTS: [text content, images, shapes — what appears on screen]
+MOTION: [how elements move — use @motion_name from library when available]
+TIMING: [duration, sequence, rhythm]
+MOOD AND COLORS: [palette, background, accents]
+STYLE: [minimal / dynamic / cinematic / editorial]`
+
+};
+
+function renderModelSelector(tab){} // legacy stub
+function selectModel(tab, modelId) {
+  selectedModel[tab] = modelId;
+  // Mettre à jour le bouton
+  var nameEl = document.getElementById('modelBtnName_'+tab);
+  var models = HIGGSFIELD_MODELS[tab]||[];
+  var found = null; models.forEach(function(m){if(m.id===modelId)found=m;});
+  if(nameEl && found) nameEl.textContent = found.label;
+  // Mettre à jour le dropdown si ouvert
+  var drop = document.getElementById('modelDrop_'+tab);
+  if(drop && drop.classList.contains('open')) drop.innerHTML = renderModelDropdown(tab);
+  else if(drop) drop.classList.remove('open');
+}
+function getModelSys(tab) {
+  var mid = selectedModel[tab];
+  return MODEL_SYS[mid] || MODEL_SYS['kling3'];
+}
+
+// ── HELPERS ──
+const g=id=>document.getElementById(id);
+function toast(msg,ok=true){const t=g('toast');t.textContent=msg;t.className='toast on'+(ok?' ok':' err');setTimeout(()=>t.className='toast',2200);}
+async function api(sys,msg,imgs=[],maxTok=500){
+  const content=[];
+  if(imgs.length){imgs.forEach(i=>{const[m,b]=i.split(',');content.push({type:'image',source:{type:'base64',media_type:m.match(/:(.*?);/)[1],data:b}});});}
+  content.push({type:'text',text:msg});
+  const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true','anthropic-version':'2023-06-01'},body:JSON.stringify({model:MODEL,max_tokens:maxTok,system:sys,messages:[{role:'user',content}]})});
+  const d=await r.json();
+  if(!d.content)throw new Error((d.error&&d.error.message)||'API error');
+  return d.content.filter(i=>i.type==='text').map(i=>i.text).join('').trim();
+}
+async function sb(table,method,body=null,qs=''){
+  const r=await fetch(`${SB_URL}/rest/v1/${table}${qs}`,{method,headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Accept':'application/json','Prefer':'return=minimal'},body:body?JSON.stringify(body):null});
+  if(!r.ok){const err=await r.text();throw new Error('Supabase '+r.status+': '+err.slice(0,100));}
+  if(method==='GET'){const d=await r.json();return d;}
+  return true;
+}
+
+// ── NAV ──
+function nav(id){
+  try{
+    document.querySelectorAll('.panel').forEach(function(p){p.classList.remove('on');});
+    document.querySelectorAll('.sb-btn').forEach(function(b){b.classList.remove('on');});
+    var p=g('panel-'+id);
+    if(p)p.classList.add('on');
+    else{console.warn('Panel manquant: panel-'+id);return;}
+    var bn=g('nav'+id.charAt(0).toUpperCase()+id.slice(1));
+    if(bn)bn.classList.add('on');
+    var ti=TITLES[id];
+    if(ti){var tt=g('tbTitle');var td=g('tbDesc');if(tt)tt.textContent=ti.t;if(td)td.textContent=ti.d;}
+    if(id==='bld'&&typeof renderBuilder==='function')renderBuilder();
+    if(id==='hist'&&typeof renderHistoires==='function')renderHistoires();
+  }catch(e){console.error('nav('+id+')error:',e);}
+}
+
+
+
+// ── API — même mécanisme que ValarSystem (Claude in Chrome gère l'auth) ──
+function loadApiKey(){ g('apiModal').classList.add('hidden'); }
+function saveApiKey(){ g('apiModal').classList.add('hidden'); loadSupabase(); }
+function openApiModal(){}
+
+async function api(sys, msg, imgs=[], maxTok=500) {
+  const content = [];
+  if (imgs.length) {
+    imgs.forEach(i => {
+      if (!i || !i.includes(',')) return;
+      const [m, b] = i.split(',');
+      const mime = m.match(/:(.*?);/);
+      if (mime) content.push({type:'image',source:{type:'base64',media_type:mime[1],data:b}});
+    });
+  }
+  content.push({type:'text', text: msg});
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({model: MODEL, max_tokens: maxTok, system: sys, messages: [{role:'user', content}]})
+  });
+  const d = await r.json();
+  if (!r.ok) throw new Error((d.error && d.error.message) || 'API error ' + r.status);
+  if (!d.content) throw new Error('Réponse API invalide');
+  return d.content.filter(i=>i.type==='text').map(i=>i.text).join('').trim();
+}
+
+// ── SUPABASE LOAD ──
+async function loadSupabase(){
+  // Données déjà chargées — juste rafraîchir l'UI
+  g('syncDot').className='sync-dot ok';
+  g('syncTxt').textContent=mouvements.length+' mvts';
+  renderMotLib();renderMotCats();renderStoryChips();renderHistoires();
+  // Tentative de sync Supabase (histoires uniquement — mouvements déjà en dur)
+  try{
+    const rh=await fetch(SB_URL+'/rest/v1/histoires?order=created_at.desc',{headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Accept':'application/json'}});
+    if(rh.ok){const h=await rh.json();if(h&&h.length)h.forEach(x=>{histoires[x.id]={id:x.id,nom:x.nom,prompts:x.prompts||[]};}); renderStoryChips();renderHistoires();}
+  }catch(e){console.log('Sync Supabase non disponible depuis file://, données en dur actives');}
+}
+
+// ── STORIES ──
+function startStory(tab){
+  var wrap=g('storyInpWrap'+cap(tab));
+  var inp=g('storyInp'+cap(tab));
+  var addBtn=g('storyAddBtn'+cap(tab));
+  if(wrap){wrap.style.display='flex';}
+  if(addBtn){addBtn.style.display='none';}
+  if(inp){inp.value='';inp.focus();}
+}
+function cancelStory(tab){
+  var wrap=g('storyInpWrap'+cap(tab));
+  var addBtn=g('storyAddBtn'+cap(tab));
+  if(wrap){wrap.style.display='none';}
+  if(addBtn){addBtn.style.display='';}
+}
+function confirmStory(tab){
+  var inp=g('storyInp'+cap(tab));var nom=inp.value.trim();if(!nom)return;
+  var id='story_'+Date.now();
+  histoires[id]={id:id,nom:nom,prompts:[]};
+  saveHistoires();
+  cancelStory(tab);
+  renderStoryChips();
+  // Activer cette histoire
+  activeStory[tab]=id;renderStoryChips();
+  toast('Histoire "'+nom+'" créée ✓');
+}
+function saveHistoires(){
+  try{localStorage.setItem('abysse_histoires',JSON.stringify(histoires));}catch(e){}
+  // Sync Supabase en arrière-plan (silencieux)
+  Object.values(histoires).forEach(function(h){
+    fetch(SB_URL+'/rest/v1/histoires',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Content-Type':'application/json','Prefer':'resolution=ignore-duplicates'},body:JSON.stringify({id:h.id,nom:h.nom,prompts:h.prompts})}).catch(function(){});
+  });
+}
+function loadHistoiresLocal(){
+  try{var s=localStorage.getItem('abysse_histoires');if(s)histoires=JSON.parse(s);}catch(e){}
+}
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function renderStoryChips(){
+  ['img','vid','mot'].forEach(tab=>{
+    const c=g('storyChips'+cap(tab));if(!c)return;
+    c.innerHTML=Object.values(histoires).slice(0,6).map(h=>`<button class="story-chip${activeStory[tab]===h.id?' on':''}" onclick="selectStory('${tab}','${h.id}')"><span class="sn">${h.nom}</span><span class="sd" onclick="event.stopPropagation();deleteStory('${h.id}')">✕</span></button>`).join('');
+  });
+}
+function selectStory(tab,id){
+  activeStory[tab]=activeStory[tab]===id?null:id;
+  renderStoryChips();
+  const hist=g('storyHist'+cap(tab));
+  if(activeStory[tab]&&histoires[id]){
+    const h=histoires[id];
+    hist.innerHTML='<div class="sh-head">'+h.nom+'</div>'+(h.prompts.length?h.prompts.slice(-5).reverse().map(p=>`<div class="sh-item"><span class="sh-badge ${p.type}">${p.type}</span><span class="sh-text">${(p.prompt||'').slice(0,100)}...</span></div>`).join(''):'<div class="sh-item" style="color:var(--dim2)">Aucun prompt sauvegardé</div>');
+    hist.classList.add('on');
+  }else{hist.innerHTML='';hist.classList.remove('on');}
+}
+function deleteStory(id){
+  if(!confirm('Supprimer cette histoire ?'))return;
+  delete histoires[id];
+  ['img','vid','mot'].forEach(function(t){if(activeStory[t]===id)activeStory[t]=null;});
+  saveHistoires();
+  renderStoryChips();
+  toast('Histoire supprimée ✓');
+}
+function savePromptToStory(tab){
+  var sid=activeStory[tab];if(!sid||!histoires[sid])return;
+  var pt=tab==='img'?(g('imgPromptTxt')||{}).textContent:tab==='mot'?(g('motPromptTxt')||{}).textContent:'';
+  if(!pt){toast('Génère d\'abord un prompt avant de sauvegarder',false);return;}
+  var h=histoires[sid];
+  h.prompts.push({type:tab,prompt:pt,date:new Date().toISOString()});
+  saveHistoires();
+  toast('Sauvegardé dans "'+h.nom+'" ✓');
+  renderHistoires();
+}
+function renderHistoires(){
+  const el=g('histList');if(!el)return;
+  const vals=Object.values(histoires);
+  if(!vals.length){el.innerHTML='<div class="empty"><div class="empty-ico">🕒</div><div class="empty-t">Aucune histoire</div><div class="empty-s">Crée une histoire depuis un onglet de création</div></div>';return;}
+  el.innerHTML=vals.map(h=>`<div class="hist-card">
+    <div class="hist-head" onclick="toggleHist('${h.id}')"><div class="hist-nom">${h.nom}</div><div class="hist-count">${h.prompts.length} prompt${h.prompts.length>1?'s':''}</div><div style="color:var(--dim2);margin-left:8px">▾</div></div>
+    <div class="hist-body" id="histBody_${h.id}">${h.prompts.length?h.prompts.slice().reverse().map(p=>`<div class="hist-prompt"><div class="hist-prompt-txt"><span style="font-size:7px;color:var(--dim2)">[${p.type||'?'}]</span> ${(p.prompt||'').slice(0,120)}...</div><button class="hist-prompt-copy" onclick="navigator.clipboard.writeText('${(p.prompt||'').replace(/'/g,"\\'")}');toast('Copié !')">⎘</button></div>`).join(''):'<div style="padding:10px 12px;font-size:9px;color:var(--dim2)">Aucun prompt</div>'}</div>
+  </div>`).join('');
+}
+function toggleHist(id){const b=g('histBody_'+id);if(b)b.classList.toggle('on');}
+
+// ── MODE & FORMAT ──
+function setMode(btn,tab){document.querySelectorAll(`#panel-${tab} .mode-btn`).forEach(b=>b.classList.remove('on'));btn.classList.add('on');currentMode[tab]=btn.dataset.mode;}
+function setFmt(btn,tab){document.querySelectorAll(`#panel-${tab} .fmt-btn`).forEach(b=>b.classList.remove('on'));btn.classList.add('on');currentFmt[tab]=btn.dataset.fmt;}
+
+// ── MULTIREF ──
+function multirefAdd(ev,tab){
+  const files=Array.from(ev.target.files);
+  files.forEach(f=>{const r=new FileReader();r.onload=e=>{multiRefs[tab].push({label:'img'+(multiRefs[tab].length+1),data:e.target.result});renderMultiRef(tab);};r.readAsDataURL(f);});
+  ev.target.value='';
+}
+function renderMultiRef(tab){
+  setTimeout(initMentionFields, 50);
+  const wrap=g('multiref'+cap(tab));if(!wrap)return;
+  const existing=wrap.querySelectorAll('.multiref-thumb');existing.forEach(e=>e.remove());
+  multiRefs[tab].forEach((ref,i)=>{
+    const d=document.createElement('div');d.className='multiref-thumb';
+    d.innerHTML=`<img src="${ref.data}"><div class="mt-lbl">@${ref.label}</div><button class="mt-del" onclick="removeMultiRef('${tab}',${i})">✕</button>`;
+    wrap.insertBefore(d,wrap.querySelector('.multiref-drop'));
+  });
+}
+function removeMultiRef(tab,i){multiRefs[tab].splice(i,1);multiRefs[tab].forEach((r,j)=>r.label='img'+(j+1));renderMultiRef(tab);}
+function getMultiRefContent(tab){return multiRefs[tab].map((r,i)=>({type:'image',source:{type:'base64',media_type:r.data.match(/:(.*?);/)[1],data:r.data.split(',')[1]}}));}
+
+// ── INLINE REFS ──
+function inlineRef(ev,field){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=async e=>{
+    inlineRefs[field]=e.target.result;
+    const[pre,b64]=e.target.result.split(',');
+    g('ithumb_img_'+field).src=e.target.result;
+    g('iinfo_'+field).textContent='Analyse...';
+    g('ithumb_'+field).classList.add('on');
+    try{
+      const type=field.includes('color')?'color':'style';
+      const res=await api(`Analyse ${type==='color'?'les couleurs et l\'ambiance lumineuse':'le style visuel et l\'esthétique'} de cette image. Réponds UNIQUEMENT en JSON valide sans backtick: {"${type}":"description en français max 12 mots"}`,'Analyse',['data:image/jpeg;base64,'+b64],150);
+      const p=JSON.parse(res);
+      const fid=field.replace('_color','_color').replace('img_color','img_color');
+      const inp=g(field.replace('img_','img_'));
+      if(inp&&p[type]){inp.value=p[type];inp.classList.add('filled');}
+      g('iinfo_'+field).textContent='✓ '+(type==='color'?'Couleur':'Style')+' pré-rempli';
+    }catch(e){g('iinfo_'+field).textContent='Erreur analyse';}
+  };r.readAsDataURL(f);
+}
+function removeInlineRef(field){delete inlineRefs[field];const t=g('ithumb_'+field);if(t)t.classList.remove('on');}
+
+// ── IMAGE GENERATE ──
+async function genImg(){
+  const idea=g('img_idea').value.trim(),color=g('img_color').value.trim(),cam=g('img_cam').value.trim(),style=g('img_style').value.trim();
+  const miss=[];if(!idea)miss.push('Ton idée');if(!color)miss.push('Couleur');if(!cam)miss.push('Caméra');if(!style)miss.push('Style');
+  if(miss.length){g('imgMiss').classList.add('on');g('imgMissList').innerHTML=miss.map(m=>`<div class="miss-item">→ Champ manquant : <strong>${m}</strong></div>`).join('');return;}
+  g('imgMiss').classList.remove('on');
+  g('imgGenBtn').disabled=true;g('imgBar').classList.add('loading');
+  const hasRefs=multiRefs.img.length>0;
+  const modeTxt={'new-new':'Scène entièrement nouvelle','same-same':'Continuité pure depuis IMG1','same-new':'Même décor IMG1, nouveau personnage','new-same':'Même personnage IMG1, nouveau décor'}[currentMode.img];
+  const fmtTxt='Format vertical 9:16';
+  const txt=`Mode: ${modeTxt}\nFormat: ${fmtTxt}\nIdée: ${idea}\n${g('img_env').value?'Env: '+g('img_env').value+'\n':''}FG: ${g('img_fg').value} | MG: ${g('img_mg').value} | BG: ${g('img_bg').value}\nCouleur: ${color} | Caméra: ${cam} | Style: ${style}`;
+  try{
+    const imgs=multiRefs.img.map(r=>r.data);
+    imgInterp=await api(`Tu es assistant HiggsField. Reformule la demande en une phrase claire. ${hasRefs?'Des images de référence sont fournies — ne répète pas ce que tu vois dedans, concentre-toi sur l\'action.':''} 1-2 phrases max. En français.`,txt,imgs.map(i=>i),300);
+    g('imgSuggTxt').textContent=imgInterp;
+    g('imgSugg').classList.add('on');
+    g('imgPromptBox').classList.remove('on');
+    g('imgCopyBtn').classList.remove('on');
+    g('imgPostBtns').style.display='none';
+  }catch(e){toast('Erreur : '+e.message,false);}
+  g('imgGenBtn').disabled=false;g('imgBar').classList.remove('loading');
+}
+async function acceptImg(){
+  g('imgSugg').classList.remove('on');g('imgBar').classList.add('loading');
+  const mode=currentMode.img,fmt=currentFmt.img;
+  const contRules={
+    'new-new':'Mode: brand new scene. No continuity needed.',
+    'same-same':`Mode: pure continuity from IMG1.\n- FOREGROUND must contain: (IMG1) same foreground\n- BACKGROUND must contain: (IMG1) same background\n- MIDGROUND: new action of character\n- CONTINUITY: (IMG1) same character, same outfit, same environment, same lighting`,
+    'same-new':`Mode: same environment as IMG1, new character.\n- FOREGROUND: (IMG1) same foreground\n- BACKGROUND: (IMG1) same background\n- MIDGROUND: describe new character\n- CONTINUITY: (IMG1) same environment, same lighting — new character`,
+    'new-same':`Mode: same character as IMG1, new location.\n- MIDGROUND: (IMG1) same character\n- FG and BG: new location\n- CONTINUITY: (IMG1) same character, same outfit — new location`
+  }[mode];
+  const fmtRules='Vertical format 9:16 — keep subject centered, safe zone top 80%';
+  const sys=getModelSys('img')||`You are a HiggsField/Kling prompt generator. Output ONLY raw prompt lines, no preamble.
+Format: TAG: content (max 8 words per line)
+Tags in order: SUBJECT+SCENE: / ENVIRONMENT: (if provided) / FOREGROUND: (if provided) / MIDGROUND: (if provided) / BACKGROUND: (if provided) / CAMERA: / LIGHTING: / STYLE:${mode!=='new-new'?' / CONTINUITY:':''}
+${contRules}
+${fmtRules}
+${multiRefs.img.length?'Reference images provided: do NOT re-describe them, focus on action/camera/style.':'No reference images: be precise enough for HiggsField.'}`;
+  const v={idea:g('img_idea').value,env:g('img_env').value,fg:g('img_fg').value,mg:g('img_mg').value,bg:g('img_bg').value,color:g('img_color').value,cam:g('img_cam').value,style:g('img_style').value};
+  const txt=`Scene: ${imgInterp}\nEnv: ${v.env}\nFG: ${v.fg}\nMG: ${v.mg}\nBG: ${v.bg}\nColor: ${v.color}\nCamera: ${v.cam}\nStyle: ${v.style}`;
+  try{
+    const imgs=multiRefs.img.map(r=>r.data);
+    const prompt=await api(sys,txt,imgs,400);
+    g('imgPromptTxt').textContent=prompt;
+    g('imgPromptBox').classList.add('on');
+    g('imgCopyBtn').classList.add('on');
+    g('imgPostBtns').style.display='flex';
+    setTimeout(function(){nav('anal');toast('Prompt prêt — glisse le résultat dans Analyser');},1800);
+    setTimeout(autoNavAnalyse, 800);
+    g('imgTradLoader').style.display='inline';
+    try{
+      const trad=await api('Translate this HiggsField prompt to French line by line. Keep EXACTLY same format: TAG: content. Translate only the content after colon, keep English tags.',prompt,null,400);
+      g('imgTradTxt').value=trad;
+    }catch(e){}
+    g('imgTradLoader').style.display='none';
+  }catch(e){toast('Erreur : '+e.message,false);}
+  g('imgBar').classList.remove('loading');
+}
+function refuseImg(){g('imgSugg').classList.remove('on');}
+
+// ── 3 VERSIONS ──
+async function openVersions(tab){
+  const prompt=tab==='img'?g('imgPromptTxt').textContent:'';
+  if(!prompt){toast('Génère d\'abord un prompt avant de sauvegarder',false);return;}
+  const wrap=g(tab+'Versions');wrap.style.display='block';g(tab+'VersionsList').innerHTML='<div style="font-size:9px;color:var(--dim3)">⟳ Génération des 3 versions...</div>';
+  try{
+    const res=await api('Tu es expert Higgsfield. Génère 3 versions du prompt suivant: SOBRE (épuré, minimaliste), DRAMATIQUE (intense, contraste maximal), MINIMALISTE (une seule idée forte). Format JSON: {"sobre":"...","dramatique":"...","minimaliste":"..."}',prompt,null,800);
+    const p=JSON.parse(res.replace(/```json|```/g,'').trim());
+    g(tab+'VersionsList').innerHTML=Object.entries(p).map(([k,v])=>`<div style="background:var(--g3);border:1px solid var(--bord2);padding:8px 10px;margin-bottom:6px"><div style="font-size:7px;letter-spacing:.15em;text-transform:uppercase;color:var(--ac);margin-bottom:4px">${k}</div><div style="font-size:9px;color:var(--blanc);line-height:1.7;white-space:pre-wrap">${v}</div><button class="btn-sm" style="margin-top:5px" onclick="navigator.clipboard.writeText('${v.replace(/'/g,"\\'")}');toast('Version ${k} copiée !')">⎘ Copier</button></div>`).join('');
+  }catch(e){g(tab+'VersionsList').innerHTML='<div style="font-size:9px;color:var(--rouge)">Erreur</div>';}
+}
+
+// ── VIDEO ──
+function vrefFile(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{vrefData=e.target.result;g('vrefImg').src=e.target.result;g('vrefImg').style.display='block';g('vrefCheckBtn').disabled=false;};r.readAsDataURL(f);}
+function setVref(type){vrefType=type;['start','end','ref'].forEach(t=>{g('vt_'+t).classList.toggle('on',t===type);});const descs={start:'L\'image sera le point de départ de la vidéo',end:'La vidéo devra arriver à cette image',ref:'Référence de style uniquement'};g('vrefDesc').textContent=descs[type];}
+async function runVrefCheck(){
+  if(!vrefData)return;
+  const shotTexts=vidShots.map((s,i)=>`Shot ${i+1}: ${s.desc||'?'}`).join('\n');
+  g('vrefResult').textContent='⟳ Analyse...';g('vrefResult').classList.add('on');
+  try{
+    const[,b64]=vrefData.split(',');
+    const res=await api(`Analyse la cohérence entre cette image (${vrefType==='start'?'point de départ':'point d\'arrivée'}) et ces shots vidéo. Réponds en 1-2 phrases: est-ce cohérent ? Si non, qu'est-ce qui pose problème ?`,shotTexts?shotTexts:'Pas encore de shots définis',['data:image/jpeg;base64,'+b64],200);
+    g('vrefResult').textContent=res;
+  }catch(e){g('vrefResult').textContent='Erreur';}
+}
+
+// ── SHOTS ──
+function addShot(tab){
+  const list=tab==='vid'?vidShots:imgShots;
+  list.push({id:Date.now().toString(),desc:'',prompt:''});
+  renderShots(tab);
+}
+function removeShot(tab,id){if(tab==='vid')vidShots=vidShots.filter(s=>s.id!==id);else imgShots=imgShots.filter(s=>s.id!==id);renderShots(tab);}
+function renderShots(tab){
+  const list=tab==='vid'?vidShots:imgShots;
+  const el=g(tab+'Shots');if(!el)return;
+  el.innerHTML=list.length?list.map((s,i)=>`<div class="shot-item"><div class="shot-head"><div class="shot-num">${i+1}</div><div style="flex:1;font-size:9px;color:var(--dim3)">Shot ${i+1}</div><button class="shot-del" onclick="removeShot('${tab}','${s.id}')">✕</button></div><textarea class="shot-inp" id="shot_${tab}_${s.id}" rows="2" placeholder="Décris ce shot en français..." oninput="shotUpdDesc('${tab}','${s.id}',this.value)">${s.desc}</textarea><div class="shot-prompt${s.prompt?' on':''}" id="shotP_${tab}_${s.id}">${s.prompt}</div></div>`).join(''):'<div style="padding:10px 12px;font-size:9px;color:var(--dim2)">Aucun shot — clique sur "+ Ajouter un shot"</div>';
+}
+function shotUpdDesc(tab,id,val){const list=tab==='vid'?vidShots:imgShots;const s=list.find(x=>x.id===id);if(s)s.desc=val;}
+async function genAllShots(tab){
+  const list=tab==='vid'?vidShots:imgShots;
+  if(!list.length){toast('Ajoute d\'abord des shots',false);return;}
+  const sys=`You are a HiggsField video prompt generator. For each shot description, output a concise English prompt (max 6 lines). Format: SUBJECT+SCENE: ... / CAMERA: ... / MOVEMENT: ... / LIGHTING: ... / STYLE: cinematic`;
+  for(const s of list){
+    if(!s.desc)continue;
+    try{s.prompt=await api(sys,s.desc,null,200);const el=g('shotP_'+tab+'_'+s.id);if(el){el.textContent=s.prompt;el.classList.add('on');}}
+    catch(e){console.error(e);}
+  }
+  toast('Tous les prompts vidéo générés ✓');
+  var cb=g('vidCopyAllBtn');if(cb)cb.style.display='block';
+}
+function copyAllShots(){
+  const all=vidShots.map((s,i)=>`// SHOT ${i+1}\n${s.prompt||s.desc}`).join('\n\n');
+  navigator.clipboard.writeText(all);toast('Tous les prompts copiés !');
+}
+function openConvertVideo(){const s=g('convertVidSection');s.style.display=s.style.display==='none'?'block':'none';}
+
+// ── MOTION LIBRARY ──
+function renderMotLib(){
+  const el=g('motLib');if(!el)return;
+  const cat=document.querySelector('#motCatFilter .cat-btn.on')?.dataset.cat||'all';
+  const q=(g('motSearch')?.value||'').toLowerCase();
+  let items=mouvements;
+  if(cat!=='all')items=items.filter(function(m){return catFR(m)===cat;});
+  if(typeof currentMotSrc!=='undefined'&&currentMotSrc!=='all')items=items.filter(function(m){return m.source_createur===currentMotSrc;});
+  if(q)items=items.filter(m=>(m.nom+m.description_fr+m.categorie).toLowerCase().includes(q));
+  if(!items.length){el.innerHTML='<div class="empty"><div class="empty-ico">⚡</div><div class="empty-t">'+(mouvements.length===0?'Bibliothèque vide':'Aucun résultat')+'</div><div class="empty-s">'+(mouvements.length===0?'Clique ↓ Importer depuis Drive en bas de la sidebar':'Essaie un autre filtre')+'</div></div>';return;}
+  el.innerHTML=items.map(m=>cardMot(m)).join('');
+}
+function cardMot(m){
+  var anim=getAnim(m);
+  var label=nomFR(m);
+  var cat=catFR(m);
+  var safeNom=(m.nom||'').replace(/'/g,'\x27');
+  var tooltip=m.description_fr||m.nom||'';
+  return '<div class="mot-card" title="'+tooltip+'" onclick="highlightMot(this)">'
+    +'<div class="mot-preview anim-'+anim+'">'
+    +'<div class="mot-cat-badge">'+cat+'</div>'
+    +'<div class="pa">'+getAnimContent(anim)+'</div>'
+    +'<button class="mot-dots" onclick="event.stopPropagation();toggleMotDrop(this)">···</button>'
+    +'<div class="mot-drop"><button class="mot-drop-item" onclick="event.stopPropagation();delMot(\''+m.id+'\')">✕ Supprimer</button></div>'
+    +'<button class="mot-mention-btn" onclick="event.stopPropagation();mentionMouvement(\''+safeNom+'\')">@ Insérer</button>'
+    +'</div>'
+    +'<div class="mot-body">'
+    +'<div class="mot-nom">'+label+'</div>'
+    +'</div></div>';
+}
+function getAnimContent(a){const map={bounce:'ABYSSE',slide:'MOTION',fade:'ABYSSE',glitch:'STYLE',zoom:'',flip:'',type:'ABYSSE_',whip:'DARK',hard:'',scale:'',amb:''};return map[a]||'';}
+const ANIM_MAP={elastic_bounce:'bounce',slide_in:'slide',fade_in_blur:'fade',fade:'fade',word_by_word:'bounce',letter_stagger:'bounce',typewriter:'type',glitch:'glitch',glitch_appear:'glitch',card_scale:'scale',card_flip:'flip',slow_zoom:'zoom',zoom:'zoom',fast_zoom:'zoom',hard_cut:'hard',whip_pan:'whip',vignette:'amb',film_grain:'amb',bokeh:'amb',ambiance:'amb'};
+function getAnim(m){const nom=(m.nom||'').toLowerCase();const cat=(m.categorie||'').toUpperCase();for(const[k,v]of Object.entries(ANIM_MAP))if(nom.includes(k))return v;if(cat==='TEXTE')return'bounce';if(cat==='CARD')return'scale';if(cat==='TRANSITION')return'hard';if(cat==='ZOOM')return'zoom';if(cat==='GLITCH')return'glitch';if(cat==='AMBIANCE')return'amb';return'bounce';}
+function toggleMotDrop(btn){document.querySelectorAll('.mot-drop.on').forEach(d=>{if(d!==btn.nextElementSibling)d.classList.remove('on');});btn.nextElementSibling.classList.toggle('on');}
+async function delMot(id){if(!confirm('Supprimer ?'))return;try{await sb('mouvements','DELETE',null,'?id=eq.'+id);mouvements=mouvements.filter(m=>m.id!==id);renderMotLib();renderMotCats();toast('Mouvement supprimé ✓');}catch(e){toast('Une erreur est survenue',false);}}
+function renderMotCats(){
+  // Catégories pro basées sur NOM_FR
+  var usedCats=new Set(mouvements.map(function(m){return catFR(m);}));
+  var cats=['all',...CAT_ORDER.filter(function(c){return usedCats.has(c);}), ...[...usedCats].filter(function(c){return !CAT_ORDER.includes(c);})];
+  var el=g('motCatFilter');
+  if(el)el.innerHTML=cats.map(function(c){return '<button class="cat-btn'+(c==='all'?' on':'')+'" data-cat="'+c+'" onclick="setMotCat(this)">'+(c==='all'?'Tous':c)+'</button>';}).join('');
+  // Filtre Source (créateurs)
+  var srcs=[...new Set(mouvements.map(function(m){return m.source_createur;}).filter(Boolean))];
+  var srcWrap=g('motSrcWrap');var srcEl=g('motSrcFilter');
+  if(srcEl&&srcs.length){
+    srcWrap.style.display='';
+    srcEl.innerHTML='<button class="cat-btn on" data-src="all" onclick="setMotSrc(this)">Tous</button>'+srcs.map(function(s){return '<button class="cat-btn" data-src="'+s+'" onclick="setMotSrc(this)">'+s+'</button>';}).join('');
+  }
+}
+var currentMotSrc='all';
+function setMotSrc(btn){
+  document.querySelectorAll('#motSrcFilter .cat-btn').forEach(function(b){b.classList.remove('on');});
+  btn.classList.add('on');
+  currentMotSrc=btn.dataset.src;
+  renderMotLib();
+}
+function setMotCat(btn){document.querySelectorAll('#motCatFilter .cat-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderMotLib();}
+function selectMot(id,nom,prompt){
+  const idx=motSelIds.findIndex(m=>m.id===id);
+  if(idx>=0){
+    // Désélectionner si déjà sélectionné
+    motSelIds.splice(idx,1);
+  } else {
+    motSelIds.push({id,nom,prompt});
+  }
+  renderMotLib();
+  renderMotSelected();
+  if(motRefData&&motSelIds.length)g('motCoherBtn').disabled=false;
+}
+
+function mentionMouvement(nom) {
+  var label = nom.toLowerCase().replace(/\s+/g,'_');
+  var target = document.activeElement;
+  var isField = target && (target.tagName==='TEXTAREA'||target.tagName==='INPUT') && target.id!=='motSearch';
+  var el = isField ? target : g('mot_desc');
+  if (!el) return;
+  var pos = el.selectionStart !== undefined ? el.selectionStart : el.value.length;
+  var val = el.value;
+  var before = val.slice(0, pos);
+  var after = val.slice(pos);
+  var space = (before.length > 0 && !before.endsWith(' ')) ? ' ' : '';
+  el.value = before + space + '@' + label + ' ' + after;
+  el.focus();
+  el.selectionStart = el.selectionEnd = pos + space.length + label.length + 2;
+  el.style.borderColor = 'rgba(200,255,0,.5)';
+  setTimeout(function(){ el.style.borderColor = ''; }, 600);
+  toast('@' + label + ' inséré ✓');
+}
+
+function autoNavAnalyse() {
+  // Toast d'abord, puis nav après 2s
+  toast('Prompt prêt — va sur Analyser pour tester le résultat');
+  setTimeout(function(){ nav('anal'); }, 2000);
+}
+
+function highlightMot(card) {
+  card.style.borderColor = 'rgba(200,255,0,.35)';
+  setTimeout(function(){ card.style.borderColor = ''; }, 350);
+}
+
+function renderMotSelected(){
+  const el=g('motSelected');if(!el)return;
+  if(!motSelIds.length){
+    el.innerHTML='<span style="color:var(--dim2)">Aucun mouvement sélectionné — clique sur une ou plusieurs cartes</span>';
+    return;
+  }
+  el.innerHTML=motSelIds.map((m,i)=>`<span style="display:inline-flex;align-items:center;gap:5px;background:var(--g3);border:1px solid var(--ac3);padding:3px 8px;margin:2px"><span style="color:var(--ac);font-size:9px">@${m.nom.toLowerCase().replace(/\s+/g,'_')}</span><button style="background:none;border:none;color:var(--dim2);cursor:pointer;font-size:10px" onclick="selectMot('${m.id}','${m.nom.replace(/'/g,"\'")}','')">✕</button></span>`).join('')+`<span style="font-size:7px;color:var(--dim2);margin-left:6px">${motSelIds.length} mouvement${motSelIds.length>1?'s':''} — cliques-en d'autres pour en ajouter</span>`;
+  // Ajouter les mouvements sélectionnés aux mentions @
+  setTimeout(initMentionFields,50);
+}
+let lastMotPrompt='';
+
+// ── MOTION GENERATE ──
+async function genMot(){
+  const desc=g('mot_desc').value.trim();
+  if(!desc){g('motMiss').classList.add('on');g('motMissList').innerHTML='<div class="miss-item">→ Champ manquant : Décris ce que tu veux</div>';return;}
+  g('motMiss').classList.remove('on');
+  const selectedMots=motSelIds.map(s=>mouvements.find(m=>m.id===s.id)).filter(Boolean);
+  g('motGenBtn').disabled=true;g('motBar').classList.add('loading');
+  const fmtTxt='Format vertical 9:16';
+  const sys=getModelSys('mot')||`You are a Higgsfield Vibe Motion expert. Generate a complete 4-layer Vibe Motion prompt in English.
+Format strictly:
+COUCHE 1 - BACKGROUND: [description]
+COUCHE 2 - ELEMENTS: [description]  
+COUCHE 3 - MOVEMENT: [movement_name_duration_parameters]
+COUCHE 4 - MOOD: [mood keywords]
+${selectedMots.length?'Selected movements (combine them in order): '+selectedMots.map(m=>m.nom+' ('+m.description_fr+')').join(' + '):''}
+Platform: ${fmtTxt}
+Max 2 lines per layer. Technical English only. No markdown.`;
+  const txt=`Description: ${desc}\nAmbiance: ${g('mot_ambiance').value}\nContext: ${g('mot_context').value}`;
+  try{
+    const imgs=motRefData?[motRefData]:[];
+    const prompt=await api(sys,txt,imgs,400);
+    g('motPromptTxt').textContent=prompt;
+    g('motPromptBox').classList.add('on');
+    g('motCopyBtn').classList.add('on');
+    g('motPostBtns').style.display='flex';
+    setTimeout(function(){nav('anal');toast('Prompt prêt — glisse le résultat dans Analyser');},1800);
+    setTimeout(autoNavAnalyse, 800);
+    g('motTradLoader').style.display='inline';
+    try{const trad=await api('Translate this Vibe Motion prompt to French line by line. Keep format: COUCHE X - NAME: content. Translate only content, keep French structure.',prompt,null,400);g('motTradTxt').value=trad;}catch(e){}
+    g('motTradLoader').style.display='none';
+    lastMotPrompt=prompt;
+  }catch(e){toast('Erreur : '+e.message,false);}
+  g('motGenBtn').disabled=false;g('motBar').classList.remove('loading');
+}
+function motRefFile(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{motRefData=e.target.result;g('motRefImg').src=e.target.result;g('motRefImg').style.display='block';if(motSelId)g('motCoherBtn').disabled=false;};r.readAsDataURL(f);}
+async function checkMotCoher(){
+  if(!motRefData||!motSelId)return;
+  const selectedMots=motSelIds.map(s=>mouvements.find(m=>m.id===s.id)).filter(Boolean);
+  g('motCoherResult').textContent='⟳ Analyse...';g('motCoherResult').classList.add('on');
+  try{
+    const[,b64]=motRefData.split(',');
+    const res=await api(`Analyse la cohérence entre cette image et le mouvement "${mot?.nom||'inconnu'}" (${mot?.description_fr||''}). En 1-2 phrases: est-ce compatible ? Le mouvement fonctionnera-t-il bien avec cette image ?`,'Vérification cohérence',['data:image/jpeg;base64,'+b64],150);
+    g('motCoherResult').textContent=res;
+  }catch(e){g('motCoherResult').textContent='Erreur';}
+}
+
+// ── COPY PROMPT ──
+function copyPrompt(elId,tab){
+  const txt=g(elId).textContent;if(!txt)return;
+  navigator.clipboard.writeText(txt);
+  addToBuilder({id:Date.now().toString(),nom:(tab==='img'?'Image':tab==='mot'?'Motion':'Vidéo')+' '+new Date().toLocaleTimeString('fr',{hour:'2-digit',minute:'2-digit'}),prompt:txt,type:tab,liaison:''});
+  toast('Prompt copié ✓ — ajouté à la Séquence');
+}
+
+// ── RESULT ANALYZER ──
+function toggleRA(id){const el=g(id);el.classList.toggle('on');}
+function raFile(ev,tab){
+  const f=ev.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=e=>{
+    adRaData[tab]=e.target.result;
+    const img=g('raImg'+cap(tab));if(img){img.src=e.target.result;img.style.display='block';}
+    g('raBtn_'+tab).disabled=false;
+  };r.readAsDataURL(f);
+}
+async function runRA(tab){
+  const data=adRaData[tab];if(!data)return;
+  const prompt=tab==='img'?g('imgPromptTxt').textContent:g('motPromptTxt').textContent;
+  const note=g('raNote'+cap(tab)).value;
+  g('raBtn_'+tab).disabled=true;
+  g('raResult_'+tab).textContent='⟳ Analyse...';g('raResult_'+tab).classList.add('on');
+  g('raNew_'+tab).classList.remove('on');
+  try{
+    const[,b64]=data.split(',');
+    const sys=tab==='img'?`Compare ce résultat Higgsfield avec le prompt original. Identifie ce qui ne correspond pas. Propose un prompt amélioré. Format: ANALYSE: [critique] | PROMPT AMÉLIORÉ: [prompt EN]`:`Compare ce résultat Vibe Motion avec le prompt original. Analyse le mouvement, la fluidité, l'ambiance. Propose un prompt Vibe Motion amélioré (4 couches). Format: ANALYSE: [critique] | PROMPT AMÉLIORÉ: [prompt EN 4 couches]`;
+    const txt=`Prompt original:\n${prompt}\n\nObservation de l'utilisateur: ${note||'Aucune'}`;
+    const res=await api(sys,txt,['data:image/jpeg;base64,'+b64],500);
+    const parts=res.split('PROMPT AMÉLIORÉ:');
+    g('raResult_'+tab).textContent=parts[0].replace('ANALYSE:','').trim();
+    if(parts[1]){g('raNewTxt_'+tab).textContent=parts[1].trim();g('raNew_'+tab).classList.add('on');}
+  }catch(e){g('raResult_'+tab).textContent='Erreur: '+e.message;}
+  g('raBtn_'+tab).disabled=false;
+}
+function raApply(tab){const txt=g('raNewTxt_'+tab).textContent;if(tab==='img'){g('imgPromptTxt').textContent=txt;g('imgPromptBox').classList.add('on');}else{g('motPromptTxt').textContent=txt;g('motPromptBox').classList.add('on');}toast('Prompt appliqué');}
+
+// ── CHAT IA ──
+function toggleChat(tab){const b=g('chatBody'+cap(tab));const ico=g('chatIco'+cap(tab));if(b){const vis=b.style.display==='none';b.style.display=vis?'block':'none';ico.classList.toggle('open',vis);}}
+function chatKey(ev,tab){if(ev.key==='Enter'&&!ev.shiftKey){ev.preventDefault();sendChat(tab);}}
+async function sendChat(tab){
+  const inp=g('chatInp'+cap(tab));const msg=inp.value.trim();if(!msg)return;
+  const msgs=g('chatMsgs'+cap(tab));
+  msgs.innerHTML+=`<div class="chat-msg user">${msg}</div>`;
+  inp.value='';
+  const prompt=tab==='img'?g('imgPromptTxt').textContent:tab==='mot'?g('motPromptTxt').textContent:'';
+  const hist=chatHistories[tab]||[];
+  hist.push({role:'user',content:msg});
+  try{
+    const sys=`Tu es expert Higgsfield. Le prompt actuel est:\n${prompt||'(aucun prompt généré)'}\nAide l'utilisateur à l'affiner. Réponds en français, concis.`;
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:MODEL,max_tokens:300,system:sys,messages:hist})});
+    const d=await r.json();
+    const rep=d.content?.filter(i=>i.type==='text').map(i=>i.text).join('')||'';
+    hist.push({role:'assistant',content:rep});
+    chatHistories[tab]=hist;
+    msgs.innerHTML+=`<div class="chat-msg ai">${rep}</div>`;
+    msgs.scrollTop=msgs.scrollHeight;
+  }catch(e){msgs.innerHTML+=`<div class="chat-msg ai" style="color:var(--rouge)">Erreur</div>`;}
+}
+
+// ── BUILDER ──
+function addToBuilder(item){
+  if(builder.find(b=>b.id===item.id&&b.prompt===item.prompt))return;
+  builder.push({...item,liaison:''});
+  renderBuilder();updateBldBadge();
+  const btn=g('navBld');if(btn){btn.style.background='rgba(200,255,0,.2)';setTimeout(()=>btn.style.background='',600);}
+}
+function updateBldBadge(){
+  const badge=g('bldBadge');const count=g('bldCount');
+  if(builder.length>0){badge.style.display='';badge.textContent=builder.length;count.textContent=builder.length+' clip'+(builder.length>1?'s':'');g('bldActions').style.display='flex';}
+  else{badge.style.display='none';count.textContent='0 clip';g('bldActions').style.display='none';}
+}
+function renderBuilder(){
+  const el=g('bldList');if(!el)return;
+  if(!builder.length){el.innerHTML='<div class="builder-empty"><div class="builder-empty-ico">📝</div><div class="builder-empty-t">Séquence vide</div><div class="builder-empty-s">Clique sur "Copier" dans Image, Vidéo ou Motion<br>→ le clip s\'ajoute automatiquement ici</div></div>';return;}
+  var html='';
+  builder.forEach(function(b,i){
+    var dotCls=b.liaison?'bp-liaison-dot has':'bp-liaison-dot';
+    var txtCls=b.liaison?'bp-liaison-txt has':'bp-liaison-txt';
+    var liaisonTxt=b.liaison||'Pas encore de liaison — clique ⟳ pour générer';
+    var typeLbl=b.type==='img'?'IMAGE':b.type==='mot'?'MOTION':'VIDÉO';
+    html+='<div class="bp-block"><div class="bp-head"><div class="bp-num">'+(i+1)+'</div><div class="bp-nom">'+b.nom+'</div><div class="bp-type">'+typeLbl+'</div><button class="bp-del" onclick="removeBld('+i+')">✕</button></div><div class="bp-prompt">'+b.prompt+'</div><div class="bp-actions"><button class="btn-sm" onclick="copyBldPrompt('+i+')">⎘ Copier</button></div></div>';
+    if(i<builder.length-1){html+='<div class="bp-liaison"><div class="bp-liaison-line"></div><div class="'+dotCls+'" id="bpd'+i+'"></div><div class="'+txtCls+'" id="bpl'+i+'">'+liaisonTxt+'</div><button class="bp-gen-l" id="bpbtn'+i+'" onclick="genLiaison('+i+')">⟳</button></div>';}
+  });
+  el.innerHTML=html;
+}
+function removeBld(idx){builder.splice(idx,1);renderBuilder();updateBldBadge();}
+function copyBldPrompt(idx){navigator.clipboard.writeText(builder[idx].prompt);toast('Prompt '+( idx+1)+' copié !');}
+async function genLiaison(idx){
+  var btn=document.getElementById('bpbtn'+idx);if(!btn)return;
+  btn.textContent='...';
+  var a=builder[idx],b=builder[idx+1];
+  try{
+    var res=await api('Tu es expert Higgsfield Vibe Motion. En 1 ligne max, décris la transition idéale entre ces deux clips (type de cut, durée, cohérence visuelle). Format: → [terme] — [explication courte]',`Clip ${idx+1}: ${a.prompt.slice(0,150)}\nClip ${idx+2}: ${b.prompt.slice(0,150)}`,null,100);
+    builder[idx].liaison=res;renderBuilder();
+  }catch(e){}
+  var btn2=document.getElementById('bpbtn'+idx);if(btn2)btn2.textContent='⟳';
+}
+async function genAllLiaisons(){for(var i=0;i<builder.length-1;i++){await genLiaison(i);}toast('Toutes les liaisons générées ✓');}
+async function checkBldCoher(){
+  if(!builder.length){toast('Séquence vide',false);return;}
+  var el=g('bldCoherResult');el.textContent='⟳ Analyse de cohérence...';el.style.display='block';
+  var seq=builder.map((b,i)=>`Clip ${i+1} [${b.type}]: ${b.prompt.slice(0,150)}`).join('\n\n');
+  try{
+    var res=await api('Tu es expert Higgsfield. Analyse la cohérence globale de cette séquence vidéo. Identifie les contradictions d\'ambiance, de style, de rythme entre les clips. Propose des corrections en 3-4 points. Réponds en français.',seq,null,300);
+    el.textContent=res;
+  }catch(e){el.textContent='Erreur: '+e.message;}
+}
+function copySequence(){
+  if(!builder.length)return;
+  var lines=[];
+  builder.forEach(function(b,i){lines.push('// CLIP '+(i+1)+' — '+b.nom);lines.push(b.prompt);if(i<builder.length-1&&b.liaison){lines.push('');lines.push(b.liaison);}lines.push('');});
+  navigator.clipboard.writeText(lines.join('\n'));toast('Séquence complète copiée dans le presse-papier ✓');
+}
+function clearBuilder(){if(!confirm('Vider la séquence ?'))return;builder=[];renderBuilder();updateBldBadge();}
+
+// ── INSPIRATIONS ──
+function renderInspCats(){
+  const cats=['all',...new Set([...mouvements.map(m=>m.source_createur),...scenes.map(s=>s.createur)].filter(Boolean))];
+  const el=g('inspCatFilter');if(!el)return;
+  el.innerHTML=cats.map(c=>`<button class="cat-btn${c==='all'?' on':''}" data-cat="${c}" onclick="setInspCat(this)">${c==='all'?'Tous':c}</button>`).join('');
+}
+function setInspCat(btn){document.querySelectorAll('#inspCatFilter .cat-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderInspirations();}
+function renderInspirations(){
+  const cat=document.querySelector('#inspCatFilter .cat-btn.on')?.dataset.cat||'all';
+  let items=mouvements;if(cat!=='all')items=items.filter(m=>m.source_createur===cat);
+  const el=g('inspMouvGrid');if(!el)return;
+  if(!items.length){el.innerHTML='<div class="empty" style="padding:20px 0"><div class="empty-ico">💡</div><div class="empty-t">Aucune inspiration</div><div class="empty-s">Cowork analyse les créateurs → ils apparaissent ici</div></div>';return;}
+  el.innerHTML=items.slice(0,12).map(m=>`<div class="insp-card"><div class="insp-preview anim-${getAnim(m)}" style="display:flex;align-items:center;justify-content:center"><div class="pa" style="font-size:10px;color:var(--ac)">${m.categorie||'MOTION'}</div></div><div class="insp-body"><div class="insp-nom">${m.nom}</div><div class="insp-src">↗ ${m.source_createur||'—'}</div></div><button class="insp-use" onclick="useInsp('${m.id}')">Utiliser dans Motion →</button></div>`).join('');
+}
+function useInsp(id){const m=mouvements.find(x=>x.id===id);if(!m)return;selectMot(m.id,m.nom,m.prompt_en||'');nav('mot');toast('Mouvement chargé → Motion');}
+function renderSons(sons){
+  const el=g('sonsGrid');if(!el)return;
+  el.innerHTML=sons.map(s=>`<div class="son-card"><div class="son-ico">🎵</div><div class="son-info"><div class="son-titre">${s.titre||'—'}</div><div class="son-meta">${s.univers||''} • ${s.emotion||''}</div></div><a class="son-link" href="${s.lien||'#'}" target="_blank">Écouter →</a></div>`).join('');
+}
+
+// ── ANALYSE DIRECTE ──
+function adFileChosen(ev){
+  const f=ev.target.files[0];if(!f)return;
+  const isImg=f.type.startsWith('image/');
+  const r=new FileReader();
+  r.onload=e=>{adFileData={data:e.target.result,isImg};const img=g('adImg');img.src=e.target.result;img.style.display=isImg?'block':'none';g('adEmpty').style.display='none';g('adEmptyTxt').style.display='none';g('adBtn').disabled=false;};
+  r.readAsDataURL(f);
+}
+function setAdType(t){adType=t;document.querySelectorAll('.ad-type').forEach(b=>b.classList.toggle('on',b.id==='adType_'+t));}
+async function runAd(){
+  if(!adFileData)return;g('adBtn').disabled=true;
+  const ctx=g('adContext').value;
+  const sys={
+    general:'Analyse cette image générée par HiggsField. Évalue la qualité visuelle, l\'ambiance, la composition. Réponds en français en 3-4 points structurés.',
+    prompt:'Analyse cette image et propose un prompt HiggsField amélioré. Réponds: ANALYSE: [critique] | PROMPT AMÉLIORÉ: [prompt EN format TAG: content]',
+    coherence:'Analyse la cohérence du personnage dans cette image (tenue, traits, posture). Identifie les incohérences. Réponds en français.',
+    mood:'Analyse les couleurs, l\'ambiance lumineuse et l\'esthétique de cette image. Réponds en français.',
+    motion:'Analyse ce résultat Vibe Motion. Évalue la fluidité du mouvement, la lisibilité des éléments, la qualité de l\'animation. Propose un prompt Vibe Motion amélioré. Format: ANALYSE: [critique] | PROMPT AMÉLIORÉ: [prompt 4 couches EN]'
+  }[adType];
+  g('adResult').textContent='⟳ Analyse en cours...';g('adResult').classList.add('on');
+  g('adImprovedWrap').style.display='none';
+  try{
+    const[,b64]=adFileData.data.split(',');
+    const res=await api(sys,ctx||'Analyse ce résultat',['data:image/jpeg;base64,'+b64],500);
+    const parts=res.split('PROMPT AMÉLIORÉ:');
+    g('adResult').textContent=parts[0].replace('ANALYSE:','').trim();
+    if(parts[1]){g('adImproved').textContent=parts[1].trim();g('adImprovedWrap').style.display='block';}
+  }catch(e){g('adResult').textContent='Erreur: '+e.message;}
+  g('adBtn').disabled=false;
+}
+function adCopy(){navigator.clipboard.writeText(g('adImproved').textContent);toast('Prompt amélioré copié ✓');}
+
+// ── DRIVE SYNC ──
+async function syncToDrive(){
+  const btn=g('syncDriveBtn');btn.className='sync-btn syncing';btn.textContent='⟳ Sync...';
+  const allPrompts=[];
+  Object.values(histoires).forEach(h=>{h.prompts.forEach(p=>allPrompts.push({histoire:h.nom,...p}));});
+  try{
+    await fetch(DRIVE_URL,{method:'POST',headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true','anthropic-version':'2023-06-01'},body:JSON.stringify({action:'savePrompts',prompts:allPrompts,date:new Date().toISOString()})});
+    btn.className='sync-btn ok';btn.textContent='✓ Synced';
+  }catch(e){btn.className='sync-btn';btn.textContent='Erreur Drive';}
+  setTimeout(()=>{btn.className='sync-btn';btn.textContent='↑ Drive';},2500);
+}
+async function importDrive(){
+  toast('Chargement des mouvements...');
+  try{
+    mouvements=await sbGet('mouvements','?valide=eq.true&order=categorie,nom');
+    scenes=await sbGet('scenes','?order=createur');
+    if(mouvements&&mouvements.length){
+      g('syncDot').className='sync-dot ok';
+      g('syncTxt').textContent=mouvements.length+' mvts';
+      renderMotLib();renderMotCats();
+      toast(mouvements.length+' mouvements disponibles ✓');
+    }else{
+      toast('Bibliothèque vide — analyse d\'abord un créateur dans Cowork',false);
+    }
+  }catch(e){toast('Erreur : '+e.message,false);}
+}
+async function sbGet(table,qs){
+  var r=await fetch(SB_URL+'/rest/v1/'+table+qs,{
+    headers:{'apikey':SB_KEY,'Authorization':'Bearer '+SB_KEY,'Accept':'application/json'}
+  });
+  if(!r.ok)throw new Error('Supabase '+r.status);
+  return r.json();
+}
+
+
+function toggleMoreMenu(id){
+  closeMoreMenus(id);
+  const el=document.getElementById(id);
+  if(el)el.style.display=el.style.display==='none'?'block':'none';
+}
+function closeMoreMenus(except=''){
+  ['imgMore','motMore'].forEach(id=>{
+    if(id!==except){const el=document.getElementById(id);if(el)el.style.display='none';}
+  });
+}
+document.addEventListener('click',function(e){
+  if(!e.target.closest('[id$="More"]')&&!e.target.textContent.includes('···')){closeMoreMenus();}
+});
+
+
+// ── @ MENTION SYSTEM ──────────────────────────────────────
+let mentionState = null;
+
+function initMentionFields() {
+  document.querySelectorAll('input[type=text], input:not([type]), textarea').forEach(el => {
+    attachMentionToEl(el);
+  });
+}
+
+function attachMentionToEl(el) {
+  if (!el || el._mentionBound) return;
+  el.addEventListener('input', onMentionInput);
+  el.addEventListener('keydown', onMentionKey);
+  el.addEventListener('blur', () => { setTimeout(closeMention, 150); });
+  el._mentionBound = true;
+}
+
+function onMentionInput(e) {
+  const el = e.target;
+  const val = el.value;
+  const pos = el.selectionStart;
+  const before = val.slice(0, pos);
+  const atIdx = before.lastIndexOf('@');
+  if (atIdx === -1) { closeMention(); return; }
+  const query = before.slice(atIdx + 1).toLowerCase();
+  if (/\s/.test(query)) { closeMention(); return; }
+  const allRefs = getAllMentionRefs();
+  if (allRefs.length === 0) { closeMention(); return; }
+  const matches = allRefs.filter(r => r.label.toLowerCase().includes(query));
+  if (matches.length === 0) { closeMention(); return; }
+  mentionState = { el, start: atIdx };
+  showMentionDrop(matches, el);
+}
+
+function onMentionKey(e) {
+  const drop = g('mentionDrop');
+  if (!drop || drop.style.display === 'none') return;
+  const items = drop.querySelectorAll('.mention-item');
+  const active = drop.querySelector('.mention-item.active');
+  if (e.key === 'ArrowDown') {
+    e.preventDefault();
+    const next = active ? (active.nextElementSibling || items[0]) : items[0];
+    items.forEach(i => i.classList.remove('active'));
+    if(next) next.classList.add('active');
+  } else if (e.key === 'ArrowUp') {
+    e.preventDefault();
+    const prev = active ? (active.previousElementSibling || items[items.length-1]) : items[items.length-1];
+    items.forEach(i => i.classList.remove('active'));
+    if(prev) prev.classList.add('active');
+  } else if (e.key === 'Enter' || e.key === 'Tab') {
+    const sel = drop.querySelector('.mention-item.active') || items[0];
+    if (sel) { e.preventDefault(); sel.click(); }
+  } else if (e.key === 'Escape') { closeMention(); }
+}
+
+function showMentionDrop(refs, el) {
+  const drop = g('mentionDrop');
+  if(!drop) return;
+  drop.innerHTML = '';
+  refs.forEach((r, i) => {
+    const item = document.createElement('div');
+    item.className = 'mention-item' + (i===0?' active':'');
+    if (r.dataUrl) {
+      const img = document.createElement('img');
+      img.src = r.dataUrl;
+      item.appendChild(img);
+    } else {
+      const ico = document.createElement('div');
+      ico.className = 'mention-item-ico';
+      ico.textContent = r.icon || '🖼';
+      item.appendChild(ico);
+    }
+    var info = document.createElement('div');
+    info.style.cssText = 'flex:1;min-width:0';
+    var sp = document.createElement('span');
+    sp.textContent = '@' + (r.display || r.label);
+    sp.style.display = 'block';
+    info.appendChild(sp);
+    if (r.desc) {
+      var desc = document.createElement('span');
+      desc.textContent = r.desc;
+      desc.style.cssText = 'font-size:7px;color:var(--dim2);display:block;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:160px';
+      info.appendChild(desc);
+    }
+    item.appendChild(info);
+    item.addEventListener('mousedown', () => insertMention(r.label));
+    drop.appendChild(item);
+  });
+  const rect = el.getBoundingClientRect();
+  drop.style.display = 'block';
+  drop.style.left = rect.left + 'px';
+  drop.style.top = (rect.bottom + 4) + 'px';
+  drop.style.width = Math.max(160, Math.min(240, rect.width * 0.7)) + 'px';
+}
+
+function insertMention(label) {
+  if (!mentionState) return;
+  const { el, start } = mentionState;
+  const val = el.value;
+  const pos = el.selectionStart;
+  el.value = val.slice(0, start) + '@' + label + ' ' + val.slice(pos);
+  el.selectionStart = el.selectionEnd = start + label.length + 2;
+  el.focus();
+  closeMention();
+}
+
+function closeMention() {
+  const drop = g('mentionDrop');
+  if (drop) drop.style.display = 'none';
+  mentionState = null;
+}
+
+function getAllMentionRefs() {
+  const all = [];
+  // Images de référence multiples (img, vid, mot)
+  ['img','vid','mot'].forEach(tab => {
+    if(multiRefs[tab]) multiRefs[tab].forEach(r => {
+      all.push({ label: r.label, dataUrl: r.data });
+    });
+  });
+  // Références inline couleur / style
+  Object.entries(inlineRefs).forEach(([k,v]) => {
+    if(v) all.push({ label: k.replace('img_','').replace('mot_',''), dataUrl: v });
+  });
+  // Image référence vidéo
+  if(vrefData) all.push({ label: 'RefVidéo', dataUrl: vrefData, icon: '🎞' });
+  // Image référence motion
+  if(motRefData) all.push({ label: 'RefMotion', dataUrl: motRefData, icon: '⚡' });
+  // TOUS les mouvements de la bibliothèque
+  mouvements.slice(0,40).forEach(function(m){
+    var nomTech=(m.nom||'').toLowerCase().replace(/\s+/g,'_');
+    var nomHuman=nomFR(m);
+    if(nomTech) all.push({label:nomTech,display:nomHuman,icon:'⚡',desc:nomHuman+' — '+(m.description_fr||'').slice(0,40)});
+  });
+  return all;
+}
+
+// Close on outside click
+document.addEventListener('mousedown', e => {
+  const drop = g('mentionDrop');
+  if (drop && !drop.contains(e.target)) closeMention();
+});
+
+// Init au démarrage + après chaque rendu de multiref
+setTimeout(initMentionFields, 800);
+
+
+// ── SÉLECTEUR MODÈLE EN BAS ──
+function renderModelDropdown(tab) {
+  var models = HIGGSFIELD_MODELS[tab] || [];
+  var sel = selectedModel[tab];
+  var ICONS = {nanobanana_pro:'G',nanobanana2:'G',cinema_studio:'🎬',kling3:'K',kling3_mc:'K',kling3_omni:'K',kling3_omni_edit:'K',seedance2:'S',vibe_motion:'⚡'};
+  var html = '<div class="model-drop-section">Modèles disponibles</div>';
+  models.forEach(function(m) {
+    var isActive = m.id === sel;
+    var icon = ICONS[m.id] || '•';
+    var desc = m.desc.length > 55 ? m.desc.slice(0,55)+'…' : m.desc;
+    var check = isActive ? '<span class="mdi-check">✓</span>' : '';
+    var onclk = 'selectModel(\'' + tab + '\',\'' + m.id + '\')';
+    html += '<div class="model-drop-item'+(isActive?' active':'')+'" onclick="'+onclk+'">'
+      +'<div class="mdi-icon">'+icon+'</div>'
+      +'<div class="mdi-info"><div class="mdi-name">'+m.label+'</div><div class="mdi-desc">'+desc+'</div></div>'
+      +check+'</div>';
+  });
+  return html;
+}
+
+function toggleModelDrop(tab) {
+  var drop = document.getElementById('modelDrop_'+tab);
+  if (!drop) return;
+  var isOpen = drop.classList.contains('open');
+  // Fermer tous les drops
+  ['img','vid','mot'].forEach(function(t){
+    var d=document.getElementById('modelDrop_'+t);
+    if(d) d.classList.remove('open');
+  });
+  if (!isOpen) {
+    drop.innerHTML = renderModelDropdown(tab);
+    drop.classList.add('open');
+  }
+}
+
+// Fermer le dropdown si clic en dehors
+document.addEventListener('mousedown', function(e) {
+  ['img','vid','mot'].forEach(function(tab) {
+    var wrap = document.getElementById('modelBtnWrap_'+tab);
+    var drop = document.getElementById('modelDrop_'+tab);
+    if (drop && wrap && !wrap.contains(e.target)) drop.classList.remove('open');
+  });
+});
+
+// ── CLOSE DROPDOWNS ON CLICK ──
+document.addEventListener('click',()=>{document.querySelectorAll('.mot-drop.on').forEach(d=>d.classList.remove('on'));});
+
+// ── INIT ──
+renderMotSelected && setTimeout(renderMotSelected, 100);
+// Charger la clé API d'abord
+loadApiKey();
+// loadSupabase() est appelé après saveApiKey() ou si clé déjà présente
+loadHistoiresLocal();
+loadSupabase();
+setTimeout(renderMotLib,200);
+setTimeout(renderMotCats,200);
+renderShots('vid');
+// Add initial shot for video
+vidShots=[{id:'shot1',desc:'',prompt:''}];renderShots('vid');
+
+</script>
+</body>
+</html>
